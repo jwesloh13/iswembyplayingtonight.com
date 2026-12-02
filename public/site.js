@@ -57,3 +57,22 @@ refresh();setInterval(refresh,30000);
 function safeAdUrl(v){if(v==='/preview.png'||v==='/')return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}}
 async function refreshAds(){try{const r=await fetch('/api/ads',{cache:'no-store'});if(!r.ok)return;const ads=await r.json();for(const el of document.querySelectorAll('[data-ad]')){const a=ads[el.dataset.ad],link=el.querySelector('a'),img=el.querySelector('img');if(!a?.enabled||!safeAdUrl(a.image)||!safeAdUrl(a.link)){el.hidden=true;img.removeAttribute('src');continue;}link.setAttribute('href',a.link);if(img.getAttribute('src')!==a.image){el.hidden=true;img.onload=()=>{if(img.getAttribute('src')===a.image)el.hidden=false;};img.onerror=()=>{el.hidden=true;};img.src=a.image;}else if(img.complete&&img.naturalWidth)el.hidden=false;}}catch{}}
 refreshAds();setInterval(refreshAds,30000);
+
+(function(){
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let layer;
+function syncSnow(){
+ if(!isChristmasSeason()||motion.matches){if(layer){layer.remove();layer=null;}return;}
+ if(layer)return;
+ layer=document.createElement('div');layer.className='christmas-snow';layer.setAttribute('aria-hidden','true');
+ const style=document.createElement('style');style.textContent='.christmas-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}.christmas-snow~.shell{position:relative;z-index:1}.christmas-snow span{position:absolute;top:-10px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 0 .65px rgba(130,153,164,.32);opacity:var(--opacity);animation:christmas-fall var(--duration) var(--delay) linear infinite}@keyframes christmas-fall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),52vh,0)}100%{transform:translate3d(0,calc(100vh + 20px),0)}}@media(prefers-reduced-motion:reduce){.christmas-snow{display:none}}';
+ layer.append(style);
+ for(let i=0;i<(innerWidth<600?24:42);i++){
+ const f=document.createElement('span'),d=15+Math.random()*17;
+ for(const [k,v] of Object.entries({x:Math.random()*100+'%',size:2+Math.random()*4+'px',duration:d+'s',delay:-Math.random()*d+'s',drift:Math.random()*64-32+'px',opacity:.38+Math.random()*.42}))f.style.setProperty('--'+k,v);
+ layer.append(f);
+ }
+ document.body.prepend(layer);
+}
+syncSnow();setInterval(syncSnow,60000);if(motion.addEventListener)motion.addEventListener('change',syncSnow);
+})();
