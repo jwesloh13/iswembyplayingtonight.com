@@ -1,3 +1,4 @@
+const league=require('../lib/league');
 const crypto=require('node:crypto');const {automatic}=require('../lib/automatic');
 const fields={PTS:150,REB:70,AST:50,BLK:40,STL:40};
 async function redis(command){if(!process.env.KV_REST_API_URL||!process.env.KV_REST_API_TOKEN)throw Error('Storage unavailable');const r=await fetch(process.env.KV_REST_API_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.KV_REST_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('Storage unavailable');const j=await r.json();if(j.error)throw Error('Storage unavailable');return j.result;}
@@ -16,17 +17,17 @@ module.exports=async(req,res)=>{
  const info={game:{id:String(game.id),opponent:game.opponent,date:game.date},cutoff:new Date(cutoff).toISOString(),open,serverTime:Date.now()};
  let token=cookie(req);
  const key='wemby:predictions:v1:'+game.id;
- if(req.method==='GET'){const saved=token?await redis(['HGET',key,identity(token)]):null;return send(200,{...info,entry:saved?JSON.parse(saved).stats:null});}
+ if(req.method==='GET'){const saved=token?await redis(['HGET',key,identity(token)]):null;return send(200,{...info,entry:saved?JSON.parse(saved).stats:null,username:saved?JSON.parse(saved).username||null:null,profile:token?await redis(['HGET','wemby:league:names',identity(token)]):null});}
  if(!open)return send(409,{error:'Predictions are closed.'});
  let data;try{data=await readBody(req);}catch{return send(400,{error:'Invalid prediction.'});}
  if(String(data?.gameId)!==String(game.id)||!data?.stats||Object.keys(data.stats).length!==5||Object.entries(fields).some(([k,max])=>!Number.isInteger(data.stats[k])||data.stats[k]<0||data.stats[k]>max))return send(400,{error:'Enter a valid whole number for each stat.'});
- if(!token)token=crypto.randomBytes(32).toString('hex');
+ if(!league.validName(data.username))return send(400,{error:'Choose a username from the approved options.'});if(!token)token=crypto.randomBytes(32).toString('hex');
  const stats=Object.fromEntries(Object.keys(fields).map(k=>[k,data.stats[k]]));
  // Redis server time enforces the deadline atomically, including concurrent requests.
- const lua="local t=redis.call('TIME'); local now=tonumber(t[1])*1000+math.floor(tonumber(t[2])/1000); if now>=tonumber(ARGV[1]) then return 0 end; redis.call('HSET',KEYS[1],ARGV[2],ARGV[3]); redis.call('EXPIRE',KEYS[1],31536000); return 1";
- const saved=await redis(['EVAL',lua,1,key,String(cutoff),identity(token),JSON.stringify({stats,submittedAt:new Date().toISOString()})]);
- if(Number(saved)!==1)return send(409,{error:'Predictions are closed.'});
+ const lua="local t=redis.call('TIME'); local now=tonumber(t[1])*1000+math.floor(tonumber(t[2])/1000); if now>=tonumber(ARGV[1]) then return 0 end; local old=redis.call('HGET',KEYS[2],ARGV[2]); if old and old~=ARGV[4] then return -2 end; local owner=redis.call('HGET',KEYS[3],ARGV[4]); if owner and owner~=ARGV[2] then return -1 end; redis.call('HSET',KEYS[2],ARGV[2],ARGV[4]); redis.call('HSET',KEYS[3],ARGV[4],ARGV[2]); redis.call('HSET',KEYS[1],ARGV[2],ARGV[3]); redis.call('EXPIRE',KEYS[1],31536000); redis.call('ZADD',KEYS[4],ARGV[5],ARGV[6]); return 1";
+ const saved=await redis(['EVAL',lua,4,key,'wemby:league:names','wemby:league:owners','wemby:league:pending',String(cutoff),identity(token),JSON.stringify({stats,username:data.username,submittedAt:new Date().toISOString()}),data.username,String(Date.parse(game.date)),String(game.id)]);
+ if(Number(saved)===-1)return send(409,{error:'Username taken. Choose another number or name.'});if(Number(saved)===-2)return send(400,{error:'Use your existing username.'});if(Number(saved)!==1)return send(409,{error:'Predictions are closed.'});
  res.setHeader('Set-Cookie','wemby_guess='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000'+(process.env.VERCEL?'; Secure':''));
- return send(200,{...info,entry:stats});
+ return send(200,{...info,entry:stats,username:data.username,profile:data.username});
  }catch{return send(503,{error:'Predictions temporarily unavailable.'});}
 };
