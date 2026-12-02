@@ -18,7 +18,7 @@ module.exports=async function(req,res){
  if(/^ca-pub-\d{16}$/.test(client))html=html.replace('</head>','<meta name="google-adsense-account" content="'+client+'"></head>');
  if(process.env.ADSENSE_ENABLED==='true'&&/^ca-pub-\d{16}$/.test(client)&&/^\d{1,20}$/.test(slot)){
  const nonce=require('node:crypto').randomBytes(18).toString('base64');
- html=html.replace('<!-- GOOGLE_SIDEBAR -->','<aside class="google-sidebar" aria-label="Advertisement"><span class="ad-label">ADVERTISEMENT</span><ins class="adsbygoogle" data-ad-client="'+client+'" data-ad-slot="'+slot+'"></ins></aside>').replace('</head>','<script defer src="/adsense-sidebar.js"></script></head>').replace(/<script(?=\s|>)/g,'<script nonce="'+nonce+'"');
+ html=html.replace('<!-- GOOGLE_SIDEBAR -->','<aside class="google-sidebar" aria-label="Advertisement"><span class="ad-label">ADVERTISEMENT</span><ins class="adsbygoogle" data-ad-client="'+client+'" data-ad-slot="'+slot+'"></ins></aside>').replace('</head>','<script defer src="/adsense-sidebar.js"></script></head>').replace(/<script(?=\s|>)/g,'<script nonce="'+nonce+'"').replace(/<script nonce="[^"]*">\s*window\.si/,'<script nonce="'+nonce+'">\n    window.si');
  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'nonce-"+nonce+"' 'strict-dynamic' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https:; font-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests");
  }
  res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.statusCode=200;res.end(req.method==='HEAD'?undefined:html);
