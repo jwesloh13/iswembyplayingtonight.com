@@ -68,30 +68,47 @@ async function makeShareCard(s){
   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');
   return new File([blob],'wemby-'+s.status.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')+'.png',{type:'image/png'});
 }
+const stylePicker=document.createElement('div');
+stylePicker.hidden=true;
+stylePicker.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
+const styleLabel=document.createElement('span');styleLabel.textContent='Card style';styleLabel.style.cssText='width:100%;font-size:12px;color:#69675f';stylePicker.append(styleLabel);
+for(const [value,label] of [['ticket','Vintage Ticket'],['silver','Silver Edition']]){
+ const b=document.createElement('button');b.type='button';b.dataset.cardStyle=value;b.textContent=label;b.style.cssText='flex:1;padding:9px 6px;border:1px solid #a8a8a8;border-radius:6px;font:600 12px Arial;cursor:pointer';stylePicker.append(b);
+ b.addEventListener('click',()=>{if(shareSnapshot?.kind)openShare({...shareSnapshot,cardStyle:value});});
+}
+control('[data-preview]').before(stylePicker);
 async function makeLeagueCard(s){
- const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),lime='#c9fa55',dark='#101217',muted='#b9c1c4';
- const result=s.kind==='result';g.fillStyle=dark;g.fillRect(0,0,1080,1350);
- g.save();g.translate(920,220);g.rotate(-.3);for(let i=0;i<6;i++){g.strokeStyle=i%2?'#29442b':'#c9fa5533';g.lineWidth=34;g.beginPath();g.ellipse(0,0,100+i*73,75+i*56,0,0,Math.PI*2);g.stroke();}g.restore();
- g.fillStyle=lime;g.fillRect(0,0,1080,19);g.fillRect(0,1331,1080,19);
- cardText(g,'WEMBY PREDICTION LEAGUE',64,91,952,30,'700',lime);cardText(g,s.date,64,140,952,28,'400',muted);
- cardText(g,'MY WEMBY',64,250,952,108,'900');cardText(g,result?'RESULTS.':'PREDICTION.',64,350,952,103,'900');
- cardText(g,(s.opponent?'SPURS VS '+s.opponent+'  ·  ':'')+'@'+s.username,64,412,952,34,'700',lime);
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ const silver=s.cardStyle==='silver',result=s.kind==='result',ink=silver?'#f4f4f4':'#191919',muted=silver?'#bec2c6':'#625c50',rule=silver?'#74797e':'#a29b8e';
+ const txt=(t,x,y,w,size,weight='700',color=ink)=>cardText(g,String(t),x,y,w,size,weight,color);
+ const line=(x,y,x2,y2,dash=false)=>{g.save();g.strokeStyle=rule;g.lineWidth=2;if(dash)g.setLineDash([10,9]);g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();g.restore();};
  const labels={PTS:'POINTS',REB:'REBOUNDS',AST:'ASSISTS',BLK:'BLOCKS',STL:'STEALS'};
+ if(silver){const metallic=g.createLinearGradient(0,0,1080,1350);for(const [at,col] of [[0,'#f1f2f3'],[.23,'#a8adb2'],[.47,'#e5e7e8'],[.72,'#969ca2'],[1,'#dfe1e3']])metallic.addColorStop(at,col);g.fillStyle=metallic;g.fillRect(0,0,1080,1350);g.fillStyle='#171717';g.fillRect(35,35,1010,1280);g.strokeStyle='#a9adb0';g.lineWidth=3;g.strokeRect(53,53,974,1244);g.strokeStyle='#53565a';g.strokeRect(62,62,956,1226);}
+ else{g.fillStyle='#ede9df';g.fillRect(0,0,1080,1350);g.strokeStyle='#191919';g.lineWidth=3;g.strokeRect(34,34,1012,1282);g.strokeStyle='#a29b8e';g.lineWidth=1;g.strokeRect(44,44,992,1262);}
+ txt('WEMBY PREDICTION LEAGUE',82,110,916,28,'700',muted);
+ txt(s.date,82,158,916,29,'400',muted);
+ line(82,184,998,184);
+ txt('WEMBY',82,286,916,112,'900');
+ txt(result?'RESULTS':'PREDICTION',82,370,916,88,'900');
+ txt((s.opponent?'SAN ANTONIO VS '+s.opponent+'  /  ':'')+'@'+s.username,82,426,916,27,'700',muted);
+ line(82,451,998,451);
  if(result){
- g.fillStyle=lime;g.fillRect(64,454,952,230);cardText(g,'PREDICTION SCORE',92,504,896,28,'700',dark);cardText(g,String(s.points)+'/100',88,646,896,132,'900',dark);
- cardText(g,'STAT',78,738,250,24,'700',muted);cardText(g,'MY PICK',385,738,220,24,'700',muted);cardText(g,'ACTUAL',640,738,200,24,'700',muted);cardText(g,'OFF BY',864,738,145,24,'700',muted);
- Object.keys(labels).forEach((k,i)=>{const y=758+i*82;g.fillStyle='#20262b';g.fillRect(64,y,952,72);cardText(g,labels[k],78,y+46,280,27,'700');cardText(g,String(s.stats[k]),385,y+49,200,40,'900');cardText(g,String(s.actual[k]),640,y+49,180,40,'900',lime);cardText(g,String(Math.abs(s.stats[k]-s.actual[k])),864,y+49,140,40,'900');});
- cardText(g,s.exact+' OF 5 STATS EXACT',64,1210,952,30,'700',lime);
+ const scoreBg=silver?'#d4d7d9':'#191919',scoreInk=silver?'#171717':'#ede9df';g.fillStyle=scoreBg;g.fillRect(82,476,916,214);txt('PREDICTION SCORE',110,524,860,28,'700',scoreInk);txt(s.points+'/100',106,660,860,134,'900',scoreInk);
+ const xs=[82,400,641,855];['STAT','MY PICK','ACTUAL','OFF BY'].forEach((v,i)=>txt(v,xs[i],740,i===0?270:160,23,'700',muted));
+ Object.keys(labels).forEach((k,i)=>{const y=755+i*75;line(82,y,998,y);txt(labels[k],82,y+49,270,28);txt(s.stats[k],400,y+50,170,42,'900');txt(s.actual[k],641,y+50,170,42,'900');txt(Math.abs(s.stats[k]-s.actual[k]),855,y+50,130,42,'900');});line(82,1130,998,1130);txt(s.exact+' OF 5 STATS EXACT',82,1177,916,28,'700');
  }else{
- const tiles=[['PTS',64,460,952,248],['REB',64,730,466,180],['AST',550,730,466,180],['BLK',64,930,466,180],['STL',550,930,466,180]];
- for(const [k,x,y,w,h] of tiles){g.fillStyle=k==='PTS'?lime:'#20262b';g.fillRect(x,y,w,h);cardText(g,labels[k],x+27,y+43,w-54,25,'700',k==='PTS'?dark:muted);cardText(g,String(s.stats[k]),x+24,y+h-25,w-48,k==='PTS'?170:110,'900',k==='PTS'?dark:'#fff');}
- cardText(g,'MAKE YOUR PICKS  ·  FREE TO PLAY',64,1205,952,26,'700',muted);}
- cardText(g,'iswembyplayingtonight.com',64,1294,952,39,'700',lime);
- const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+s.kind+'-'+s.gameId+'.png',{type:'image/png'});
+ txt('POINTS',82,510,916,28,'700',muted);txt(s.stats.PTS,72,748,916,250,'900');line(82,770,998,770);
+ const keys=['REB','AST','BLK','STL'];keys.forEach((k,i)=>{const x=82+(i%2)*480,y=801+Math.floor(i/2)*177;txt(labels[k],x,y+28,420,25,'700',muted);txt(s.stats[k],x,y+141,420,110,'900');});line(540,791,540,1130);line(82,965,998,965);line(82,1130,998,1130);txt('MAKE YOUR PICKS  /  FREE TO PLAY',82,1177,916,26,'700',muted);
+ }
+ line(44,1200,1036,1200,!silver);
+ if(!silver){g.fillStyle='#ede9df';for(const x of [34,1046]){g.beginPath();g.arc(x,1200,19,0,Math.PI*2);g.fill();}g.fillStyle='#191919';let x=82;const seed=String(s.gameId||'wemby');for(let i=0;i<80&&x<995;i++){const w=2+(seed.charCodeAt(i%seed.length)+i*7)%6;g.fillRect(x,1218,w,27);x+=w+3;}}
+ else{txt('SILVER EDITION  /  FAN SERIES',82,1243,916,22,'700',muted);}
+ txt('iswembyplayingtonight.com',82,1284,916,36,'700');
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+s.kind+'-'+(silver?'silver':'ticket')+'-'+s.gameId+'.png',{type:'image/png'});
 }
 async function openShare(snapshot){
  const generation=++shareGeneration;shareSnapshot=snapshot;shareFile=null;control('[data-native]').disabled=true;control('[data-save]').disabled=true;control('[data-preview]').removeAttribute('src');
- const league=!!snapshot.kind;control('#share-heading').textContent=snapshot.kind==='result'?'Share your results':league?'Share your prediction':'Share tonight’s status';control('[data-preview]').alt=league?'Your Wemby league share card':'Generated Wemby status share card';feedback.textContent='Creating your card…';
+ const league=!!snapshot.kind;stylePicker.hidden=!league;for(const b of stylePicker.querySelectorAll('[data-card-style]')){const selected=b.dataset.cardStyle===(snapshot.cardStyle||'ticket');b.setAttribute('aria-pressed',String(selected));b.style.background=selected?'#191919':'#fff';b.style.color=selected?'#fff':'#191919';}control('#share-heading').textContent=snapshot.kind==='result'?'Share your results':league?'Share your prediction':'Share tonight’s status';control('[data-preview]').alt=league?'Your Wemby league share card':'Generated Wemby status share card';feedback.textContent='Creating your card…';
  if(!shareDialog.open)shareDialog.showModal();
  try{const file=await (league?makeLeagueCard(snapshot):makeShareCard(snapshot));if(generation!==shareGeneration||!shareDialog.open)return;shareFile=file;if(shareObjectUrl)URL.revokeObjectURL(shareObjectUrl);shareObjectUrl=URL.createObjectURL(file);control('[data-preview]').src=shareObjectUrl;control('[data-save]').disabled=false;const supported=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]});control('[data-native]').disabled=!supported;control('[data-native]').hidden=!supported;feedback.textContent=supported?'Share your card directly or save it for later.':'Save your image and upload it to your favorite app.';}catch{feedback.textContent='Could not create the image. You can still copy the link.';}
 }
