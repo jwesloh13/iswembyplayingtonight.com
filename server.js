@@ -1,0 +1,4 @@
+const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
+const handler=require('./lib/status');
+const routes={'/':'index.html','/admin':'admin.html','/admin/':'admin.html','/admin.html':'admin.html','/styles.css':'styles.css','/site.js':'site.js','/admin.js':'admin.js','/favicon.svg':'favicon.svg'};
+http.createServer(async(req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/api/status')return handler(req,res);const file=routes[p];if(!file){res.writeHead(404);return res.end('Not found');}try{const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};res.setHeader('Content-Type',types[path.extname(file)]);res.end(await fs.readFile(path.join(__dirname,'public',file)));}catch{res.writeHead(500);res.end('Server error');}}).listen(process.env.PORT||3000,()=>console.log('http://localhost:'+(process.env.PORT||3000)));
