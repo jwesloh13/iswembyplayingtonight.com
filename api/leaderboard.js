@@ -4,9 +4,8 @@ const settleScript="if redis.call('SADD',KEYS[1],ARGV[1])==0 then return 0 end; 
 async function finish(gameId){
  const lock='wemby:league:lock:'+gameId; if(await R(['SET',lock,'1','NX','EX',120])!=='OK')return;
  try{
- const r=await fetch(espn+encodeURIComponent(gameId),{signal:AbortSignal.timeout(4500)});if(!r.ok)return;
- const d=await r.json(),comp=d.header?.competitions?.[0];if(!comp?.status?.type?.completed||comp.status.type.state!=='post')return;
- let actual=null,voided=false;
+ let d,comp,actual=null,voided=false;
+ if(/^00\d{8}$/.test(gameId)){const r=await fetch('https://cdn.nba.com/static/json/liveData/boxscore/boxscore_'+gameId+'.json',{signal:AbortSignal.timeout(4500)});if(!r.ok)return;const g=(await r.json()).game;if(Number(g?.gameStatus)!==3)return;comp={date:g.gameTimeUTC||g.gameEt};const p=[...(g.homeTeam?.players||[]),...(g.awayTeam?.players||[])].find(p=>Number(p.personId)===1641705);if(!p)return;if(String(p.played)==='0')voided=true;else{const t=p.statistics||{};const a={PTS:t.points,REB:t.reboundsTotal,AST:t.assists,BLK:t.blocks,STL:t.steals};if(L.fields.every(k=>Number.isInteger(a[k])))actual=a;}d={};}else{const r=await fetch(espn+encodeURIComponent(gameId),{signal:AbortSignal.timeout(4500)});if(!r.ok)return;d=await r.json();comp=d.header?.competitions?.[0];if(!comp?.status?.type?.completed||comp.status.type.state!=='post')return;}
  for(const team of d.boxscore?.players||[])for(const group of team.statistics||[])for(const row of group.athletes||[]){
  if(String(row.athlete?.id)!=='5104157'&&!/^Victor Wembanyama$/i.test(row.athlete?.displayName||''))continue;
  if(row.didNotPlay===true){voided=true;continue;}
