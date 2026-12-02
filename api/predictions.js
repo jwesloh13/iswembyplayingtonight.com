@@ -1,0 +1,32 @@
+const crypto=require('node:crypto');const {automatic}=require('../lib/automatic');
+const fields={PTS:150,REB:70,AST:50,BLK:40,STL:40};
+async function redis(command){if(!process.env.KV_REST_API_URL||!process.env.KV_REST_API_TOKEN)throw Error('Storage unavailable');const r=await fetch(process.env.KV_REST_API_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.KV_REST_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('Storage unavailable');const j=await r.json();if(j.error)throw Error('Storage unavailable');return j.result;}
+function cookie(req){return String(req.headers.cookie||'').match(/(?:^|;\s*)wemby_guess=([a-f0-9]{64})(?:;|$)/)?.[1]||'';}
+function identity(token){return crypto.createHash('sha256').update(token).digest('hex');}
+function sameOrigin(req){try{const u=new URL(req.headers.origin);return u.origin===req.headers.origin&&u.host===req.headers.host&&(!process.env.VERCEL||u.protocol==='https:')&&(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin')&&String(req.headers['content-type']||'').split(';')[0].trim()==='application/json';}catch{return false;}}
+async function readBody(req){let b=req.body;if(b===undefined){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>2048)throw Error();}b=raw;}if(typeof b==='string'){if(b.length>2048)throw Error();b=JSON.parse(b);}return b;}
+module.exports=async(req,res)=>{
+ res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','private, no-store');const send=(code,data)=>{res.statusCode=code;res.end(JSON.stringify(data));};
+ if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed'});
+ if(req.method==='POST'&&!sameOrigin(req))return send(403,{error:'Request not permitted'});
+ try{
+ const status=await automatic(new Date(),redis),game=status.game;
+ if(!game||!/^[0-9]+$/.test(String(game.id))||!Number.isFinite(Date.parse(game.date)))return send(req.method==='GET'?200:409,{game:null,open:false,error:'No confirmed game today.'});
+ const cutoff=Date.parse(game.date)-900000,open=game.state==='pre'&&Date.now()<cutoff;
+ const info={game:{id:String(game.id),opponent:game.opponent,date:game.date},cutoff:new Date(cutoff).toISOString(),open,serverTime:Date.now()};
+ let token=cookie(req);
+ const key='wemby:predictions:v1:'+game.id;
+ if(req.method==='GET'){const saved=token?await redis(['HGET',key,identity(token)]):null;return send(200,{...info,entry:saved?JSON.parse(saved).stats:null});}
+ if(!open)return send(409,{error:'Predictions are closed.'});
+ let data;try{data=await readBody(req);}catch{return send(400,{error:'Invalid prediction.'});}
+ if(String(data?.gameId)!==String(game.id)||!data?.stats||Object.keys(data.stats).length!==5||Object.entries(fields).some(([k,max])=>!Number.isInteger(data.stats[k])||data.stats[k]<0||data.stats[k]>max))return send(400,{error:'Enter a valid whole number for each stat.'});
+ if(!token)token=crypto.randomBytes(32).toString('hex');
+ const stats=Object.fromEntries(Object.keys(fields).map(k=>[k,data.stats[k]]));
+ // Redis server time enforces the deadline atomically, including concurrent requests.
+ const lua="local t=redis.call('TIME'); local now=tonumber(t[1])*1000+math.floor(tonumber(t[2])/1000); if now>=tonumber(ARGV[1]) then return 0 end; redis.call('HSET',KEYS[1],ARGV[2],ARGV[3]); redis.call('EXPIRE',KEYS[1],31536000); return 1";
+ const saved=await redis(['EVAL',lua,1,key,String(cutoff),identity(token),JSON.stringify({stats,submittedAt:new Date().toISOString()})]);
+ if(Number(saved)!==1)return send(409,{error:'Predictions are closed.'});
+ res.setHeader('Set-Cookie','wemby_guess='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000'+(process.env.VERCEL?'; Secure':''));
+ return send(200,{...info,entry:stats});
+ }catch{return send(503,{error:'Predictions temporarily unavailable.'});}
+};
