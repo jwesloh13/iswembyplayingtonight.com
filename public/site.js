@@ -2,7 +2,35 @@ const states={yes:['YES.','The alien has been cleared for takeoff.','PLAYING','#
 const $=id=>document.getElementById(id);const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric'});const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 async function refresh(){ $('date').textContent=fmt.format(new Date()).toUpperCase()+' · CENTRAL TIME';try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();const contact=$("contact");if(data.contactEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contactEmail)){contact.href="mailto:"+data.contactEmail;contact.hidden=false;}else{contact.hidden=true;}const valid=data.updatedAt&&day(new Date(data.updatedAt))===day(new Date());const s=valid&&states[data.status]?states[data.status]:['TBD.','The basketball gods have not spoken yet.','AWAITING TODAY’S UPDATE','#232323'];render(s);$('updated').textContent=valid?'Last updated '+new Date(data.updatedAt).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'})+' CT · Manually maintained':'Today’s status has not been published yet.';}catch{render(['TBD.','The signal from outer space is unavailable.','STATUS UNAVAILABLE','#232323']);$('updated').textContent='Please check back shortly.';}}
 function isChristmasSeason(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'numeric',day:'numeric'}).formatToParts(new Date());return Number(parts.find(p=>p.type==='month').value)===12&&Number(parts.find(p=>p.type==='day').value)<=25;}
-function render(s){const status=$('status');if(s[0]==='YES.'&&isChristmasSeason()){if(!status.querySelector('.y-letter'))status.innerHTML='<span class="y-letter">Y<span class="santa-hat" aria-hidden="true"></span></span>ES.';}else{status.textContent=s[0];}$('status').classList.toggle('long',s[0].length>5);$('joke').textContent=s[1];$('tag').textContent=s[2];document.documentElement.style.setProperty('--accent',s[3]);}
+function render(s){const status=$('status');if(s[0]==='YES.'&&isChristmasSeason()){if(!status.querySelector('.snow-letter')){status.innerHTML=['Y','E','S'].map(letter=>'<span class="snow-letter'+(letter==='Y'?' y-letter':'')+'" style="position:relative;display:inline-block">'+letter+'<span class="snow-baseline" aria-hidden="true" style="display:inline-block;width:0;height:0;letter-spacing:0;vertical-align:baseline"></span><canvas class="snow-cap" aria-hidden="true" style="position:absolute;pointer-events:none;z-index:1"></canvas>'+(letter==='Y'?'<span class="santa-hat" aria-hidden="true" style="z-index:2"></span>':'')+'</span>').join('')+'.';fitLetterSnow();}}else{status.textContent=s[0];}$('status').classList.toggle('long',s[0].length>5);$('joke').textContent=s[1];$('tag').textContent=s[2];document.documentElement.style.setProperty('--accent',s[3]);}
+// Find the actual upper edges of the rendered font and draw snow that overlaps them.
+function fitLetterSnow(){
+  for(const el of document.querySelectorAll('#status .snow-letter')){
+    const cap=el.querySelector('.snow-cap'),marker=el.querySelector('.snow-baseline'),font=getComputedStyle(el),size=parseFloat(font.fontSize),scale=240,ratio=size/scale;
+    if(!size||!cap||!marker)continue;
+    const w=300,h=260,base=222,left=20;
+    const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+    const m=mask.getContext('2d',{willReadFrequently:true});if(!m)continue;
+    m.font=font.fontWeight+' '+scale+'px '+font.fontFamily;m.textBaseline='alphabetic';m.fillText(el.firstChild.nodeValue,left,base);
+    const pixels=m.getImageData(0,0,w,h).data;const tops=[];let min=h;
+    for(let x=0;x<w;x++){let y=0;while(y<h&&pixels[(y*w+x)*4+3]<140)y++;tops[x]=y;if(y<min)min=y;}
+    cap.width=w;cap.height=h;const g=cap.getContext('2d');if(!g)continue;
+    const rect=el.getBoundingClientRect(),baseline=marker.getBoundingClientRect().bottom-rect.top;
+    cap.style.width=w*ratio+'px';cap.style.height=h*ratio+'px';cap.style.left=-left*ratio+'px';cap.style.top=baseline-base*ratio+'px';
+    // Each separate high ridge receives a cap; the valley of Y is left clear.
+    const runs=[];let run=[];
+    for(let x=0;x<w;x++){if(tops[x]<=min+28){run.push([x,tops[x]]);}else if(run.length){if(run.length>=8)runs.push(run);run=[];}}
+    if(run.length>=8)runs.push(run);
+    for(const ridge of runs){
+      const a=ridge[0],b=ridge[ridge.length-1];g.beginPath();g.moveTo(a[0]-2,a[1]+5);
+      for(let i=0;i<ridge.length;i++){const [x,y]=ridge[i];const taper=Math.min(1,(i+1)/5,(ridge.length-i)/5);const puff=9+5*Math.sin(i*.14)**2;g.lineTo(x,y-puff*taper);}
+      g.lineTo(b[0]+2,b[1]+5);
+      for(let i=ridge.length-1;i>=0;i--){const [x,y]=ridge[i];g.lineTo(x,y+5+3*Math.sin(i*.19)**2);}
+      g.closePath();g.fillStyle='#fffdf9';g.fill();g.strokeStyle='#c6d5dc';g.lineWidth=1.6;g.lineJoin='round';g.stroke();
+    }
+  }
+}
+window.addEventListener('resize',fitLetterSnow);
 // Generate a portable social card locally, without sending visitor data to a server.
 const shareArt=new Image();shareArt.src='/preview.png';
 let shareSnapshot=null,shareFile=null,shareObjectUrl=null,shareGeneration=0;
@@ -57,22 +85,3 @@ refresh();setInterval(refresh,30000);
 function safeAdUrl(v){if(v==='/preview.png'||v==='/')return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}}
 async function refreshAds(){try{const r=await fetch('/api/ads',{cache:'no-store'});if(!r.ok)return;const ads=await r.json();for(const el of document.querySelectorAll('[data-ad]')){const a=ads[el.dataset.ad],link=el.querySelector('a'),img=el.querySelector('img');if(!a?.enabled||!safeAdUrl(a.image)||!safeAdUrl(a.link)){el.hidden=true;img.removeAttribute('src');continue;}link.setAttribute('href',a.link);if(img.getAttribute('src')!==a.image){el.hidden=true;img.onload=()=>{if(img.getAttribute('src')===a.image)el.hidden=false;};img.onerror=()=>{el.hidden=true;};img.src=a.image;}else if(img.complete&&img.naturalWidth)el.hidden=false;}}catch{}}
 refreshAds();setInterval(refreshAds,30000);
-
-(function(){
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let layer;
-function syncSnow(){
- if(!isChristmasSeason()||motion.matches){if(layer){layer.remove();layer=null;}return;}
- if(layer)return;
- layer=document.createElement('div');layer.className='christmas-snow';layer.setAttribute('aria-hidden','true');
- const style=document.createElement('style');style.textContent='.christmas-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}.christmas-snow~.shell{position:relative;z-index:1}.christmas-snow span{position:absolute;top:-10px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 0 .65px rgba(130,153,164,.32);opacity:var(--opacity);animation:christmas-fall var(--duration) var(--delay) linear infinite}@keyframes christmas-fall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),52vh,0)}100%{transform:translate3d(0,calc(100vh + 20px),0)}}@media(prefers-reduced-motion:reduce){.christmas-snow{display:none}}';
- layer.append(style);
- for(let i=0;i<(innerWidth<600?24:42);i++){
- const f=document.createElement('span'),d=15+Math.random()*17;
- for(const [k,v] of Object.entries({x:Math.random()*100+'%',size:2+Math.random()*4+'px',duration:d+'s',delay:-Math.random()*d+'s',drift:Math.random()*64-32+'px',opacity:.38+Math.random()*.42}))f.style.setProperty('--'+k,v);
- layer.append(f);
- }
- document.body.prepend(layer);
-}
-syncSnow();setInterval(syncSnow,60000);if(motion.addEventListener)motion.addEventListener('change',syncSnow);
-})();
