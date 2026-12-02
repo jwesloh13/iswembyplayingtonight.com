@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Allow: /api/home
+
+User-agent: OAI-SearchBot
+Disallow: /admin
+Disallow: /api/
+Allow: /api/home
+
+Sitemap: https://iswembyplayingtonight.com/sitemap.xml

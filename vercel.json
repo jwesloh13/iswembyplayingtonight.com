@@ -1,1 +1,27 @@
-{"framework":null,"outputDirectory":"public","cleanUrls":true,"headers":[{"source":"/admin","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]}
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/home"
+    }
+  ],
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "public/index.html"
+    }
+  }
+}
