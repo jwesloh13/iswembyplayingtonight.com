@@ -50,23 +50,23 @@ function wrapCard(ctx,text,x,y,width,lineHeight){
   let line='';for(const word of text.split(' ')){const test=line?line+' '+word:word;if(ctx.measureText(test).width>width&&line){ctx.fillText(line,x,y);y+=lineHeight;line=word;}else line=test;}if(line)ctx.fillText(line,x,y);
 }
 async function makeShareCard(s){
-  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
-  const colors={'YES.':['#c9fa55','#21381f'],'NO.':['#ff7464','#491e2c'],'NO GAME.':['#d5d9e7','#34354b'],'MAYBE.':['#ffd75a','#493715'],'TBD.':['#d5d9e7','#34354b']};
-  const [accent,deep]=colors[s.status]||colors['TBD.'];
-  g.fillStyle='#101217';g.fillRect(0,0,1080,1350);
-  g.save();g.translate(840,570);g.rotate(-.32);for(let i=0;i<7;i++){g.strokeStyle=i%2?deep:accent;g.globalAlpha=i%2?.65:.2;g.lineWidth=45;g.beginPath();g.ellipse(0,0,150+i*83,110+i*66,0,0,Math.PI*2);g.stroke();}g.restore();
-  g.fillStyle=accent;g.fillRect(0,0,1080,19);g.fillRect(0,1331,1080,19);
-  cardText(g,'THE DAILY WEMBY CHECK',70,88,940,28,'700',accent);
-  cardText(g,s.date,70,135,940,30,'400','#d4d7dc');
-  cardText(g,'IS WEMBY',70,250,940,108,'900');
-  cardText(g,'PLAYING TONIGHT?',70,345,940,95,'900');
-  try{if(!shareArt.complete)await shareArt.decode();if(shareArt.naturalWidth){const w=590,h=390,x=420,y=380;g.save();g.beginPath();g.roundRect(x,y,w,h,38);g.clip();g.fillStyle=deep;g.fillRect(x,y,w,h);const scale=Math.min(w/shareArt.naturalWidth,h/shareArt.naturalHeight);const iw=shareArt.naturalWidth*scale,ih=shareArt.naturalHeight*scale;g.drawImage(shareArt,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore();}}catch{}
-  g.fillStyle=accent;g.save();g.translate(40,765);g.rotate(-.045);g.fillRect(0,0,1000,245);g.fillStyle='#101217';cardText(g,s.status,30,188,940,220,'900','#101217');g.restore();
-  g.fillStyle='#fff';g.font='400 44px Arial,sans-serif';wrapCard(g,s.joke,70,1095,940,54);
-  g.strokeStyle='#ffffff44';g.lineWidth=2;g.beginPath();g.moveTo(70,1202);g.lineTo(1010,1202);g.stroke();
-  cardText(g,'iswembyplayingtonight.com',70,1266,940,42,'700',accent);
-  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');
-  return new File([blob],'wemby-'+s.status.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')+'.png',{type:'image/png'});
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ const silver=s.cardStyle==='silver',ink=silver?'#f4f4f4':'#191919',muted=silver?'#bec2c6':'#625c50',rule=silver?'#74797e':'#a29b8e';
+ const txt=(t,x,y,w,size,weight='700',color=ink)=>cardText(g,String(t),x,y,w,size,weight,color);
+ const line=(x,y,x2,y2,dash=false)=>{g.save();g.strokeStyle=rule;g.lineWidth=2;if(dash)g.setLineDash([10,9]);g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();g.restore();};
+ if(silver){const metallic=g.createLinearGradient(0,0,1080,1350);for(const [at,col] of [[0,'#f1f2f3'],[.23,'#a8adb2'],[.47,'#e5e7e8'],[.72,'#969ca2'],[1,'#dfe1e3']])metallic.addColorStop(at,col);g.fillStyle=metallic;g.fillRect(0,0,1080,1350);g.fillStyle='#171717';g.fillRect(35,35,1010,1280);g.strokeStyle='#a9adb0';g.lineWidth=3;g.strokeRect(53,53,974,1244);g.strokeStyle='#53565a';g.strokeRect(62,62,956,1226);}
+ else{g.fillStyle='#ede9df';g.fillRect(0,0,1080,1350);g.strokeStyle='#191919';g.lineWidth=3;g.strokeRect(34,34,1012,1282);g.strokeStyle='#a29b8e';g.lineWidth=1;g.strokeRect(44,44,992,1262);}
+ txt('THE DAILY WEMBY CHECK',82,110,916,28,'700',muted);txt(s.date,82,158,916,29,'400',muted);line(82,184,998,184);
+ txt('IS WEMBY',82,286,916,110,'900');txt('PLAYING TONIGHT?',82,370,916,90,'900');line(82,410,998,410);
+ txt('TONIGHT’S STATUS',82,486,916,28,'700',muted);
+ g.fillStyle=silver?'#d4d7d9':'#191919';g.fillRect(82,520,916,390);
+ const statusInk=silver?'#171717':'#ede9df';const status=String(s.status||'TBD.');g.textBaseline='alphabetic';txt(status,110,780,860,status.length>6?170:350,'900',statusInk);
+ line(82,951,998,951);g.fillStyle=ink;g.font='700 43px Arial,sans-serif';wrapCard(g,s.joke||'',82,1025,916,55);
+ line(44,1200,1036,1200,!silver);
+ if(!silver){g.fillStyle='#ede9df';for(const x of [34,1046]){g.beginPath();g.arc(x,1200,19,0,Math.PI*2);g.fill();}g.fillStyle='#191919';let x=82;const seed=String(s.date||'wemby');for(let i=0;i<80&&x<995;i++){const w=2+(seed.charCodeAt(i%seed.length)+i*7)%6;g.fillRect(x,1218,w,27);x+=w+3;}}
+ else{txt('SILVER EDITION  /  FAN SERIES',82,1243,916,22,'700',muted);}
+ txt('iswembyplayingtonight.com',82,1284,916,36,'700');
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+status.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')+'-'+(silver?'silver':'ticket')+'.png',{type:'image/png'});
 }
 const stylePicker=document.createElement('div');
 stylePicker.hidden=true;
@@ -74,7 +74,7 @@ stylePicker.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
 const styleLabel=document.createElement('span');styleLabel.textContent='Card style';styleLabel.style.cssText='width:100%;font-size:12px;color:#69675f';stylePicker.append(styleLabel);
 for(const [value,label] of [['ticket','Vintage Ticket'],['silver','Silver Edition']]){
  const b=document.createElement('button');b.type='button';b.dataset.cardStyle=value;b.textContent=label;b.style.cssText='flex:1;padding:9px 6px;border:1px solid #a8a8a8;border-radius:6px;font:600 12px Arial;cursor:pointer';stylePicker.append(b);
- b.addEventListener('click',()=>{if(shareSnapshot?.kind)openShare({...shareSnapshot,cardStyle:value});});
+ b.addEventListener('click',()=>{if(shareSnapshot)openShare({...shareSnapshot,cardStyle:value});});
 }
 control('[data-preview]').before(stylePicker);
 async function makeLeagueCard(s){
@@ -108,7 +108,7 @@ async function makeLeagueCard(s){
 }
 async function openShare(snapshot){
  const generation=++shareGeneration;shareSnapshot=snapshot;shareFile=null;control('[data-native]').disabled=true;control('[data-save]').disabled=true;control('[data-preview]').removeAttribute('src');
- const league=!!snapshot.kind;stylePicker.hidden=!league;for(const b of stylePicker.querySelectorAll('[data-card-style]')){const selected=b.dataset.cardStyle===(snapshot.cardStyle||'ticket');b.setAttribute('aria-pressed',String(selected));b.style.background=selected?'#191919':'#fff';b.style.color=selected?'#fff':'#191919';}control('#share-heading').textContent=snapshot.kind==='result'?'Share your results':league?'Share your prediction':'Share tonight’s status';control('[data-preview]').alt=league?'Your Wemby league share card':'Generated Wemby status share card';feedback.textContent='Creating your card…';
+ const league=!!snapshot.kind;stylePicker.hidden=false;for(const b of stylePicker.querySelectorAll('[data-card-style]')){const selected=b.dataset.cardStyle===(snapshot.cardStyle||'ticket');b.setAttribute('aria-pressed',String(selected));b.style.background=selected?'#191919':'#fff';b.style.color=selected?'#fff':'#191919';}control('#share-heading').textContent=snapshot.kind==='result'?'Share your results':league?'Share your prediction':'Share tonight’s status';control('[data-preview]').alt=league?'Your Wemby league share card':'Generated Wemby status share card';feedback.textContent='Creating your card…';
  if(!shareDialog.open)shareDialog.showModal();
  try{const file=await (league?makeLeagueCard(snapshot):makeShareCard(snapshot));if(generation!==shareGeneration||!shareDialog.open)return;shareFile=file;if(shareObjectUrl)URL.revokeObjectURL(shareObjectUrl);shareObjectUrl=URL.createObjectURL(file);control('[data-preview]').src=shareObjectUrl;control('[data-save]').disabled=false;const supported=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]});control('[data-native]').disabled=!supported;control('[data-native]').hidden=!supported;feedback.textContent=supported?'Share your card directly or save it for later.':'Save your image and upload it to your favorite app.';}catch{feedback.textContent='Could not create the image. You can still copy the link.';}
 }
