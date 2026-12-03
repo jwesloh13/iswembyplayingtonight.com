@@ -55,12 +55,5 @@
     "api/push-scheduled.js": {
       "maxDuration": 60
     }
-  },
-  "schedules": {
-    "wemby-push": {
-      "schedule": "*/15 * * * *",
-      "function": "api/push-scheduled.js",
-      "timezone": "America/Chicago"
-    }
   }
 }
