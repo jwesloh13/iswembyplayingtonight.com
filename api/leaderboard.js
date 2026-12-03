@@ -5,7 +5,17 @@ async function finish(gameId){
  const lock='wemby:league:lock:'+gameId; if(await R(['SET',lock,'1','NX','EX',120])!=='OK')return;
  try{
  let d,comp,actual=null,voided=false;
- if(/^00\d{8}$/.test(gameId)){const r=await fetch('https://cdn.nba.com/static/json/liveData/boxscore/boxscore_'+gameId+'.json',{signal:AbortSignal.timeout(4500)});if(!r.ok)return;const g=(await r.json()).game;if(Number(g?.gameStatus)!==3)return;comp={date:g.gameTimeUTC||g.gameEt};const p=[...(g.homeTeam?.players||[]),...(g.awayTeam?.players||[])].find(p=>Number(p.personId)===1641705);if(!p)return;if(String(p.played)==='0')voided=true;else{const t=p.statistics||{};const a={PTS:t.points,REB:t.reboundsTotal,AST:t.assists,BLK:t.blocks,STL:t.steals};if(L.fields.every(k=>Number.isInteger(a[k])))actual=a;}d={};}else{const r=await fetch(espn+encodeURIComponent(gameId),{signal:AbortSignal.timeout(4500)});if(!r.ok)return;d=await r.json();comp=d.header?.competitions?.[0];if(!comp?.status?.type?.completed||comp.status.type.state!=='post')return;}
+ if(/^00\d{8}$/.test(gameId)){
+ try{const r=await fetch('https://cdn.nba.com/static/json/liveData/boxscore/boxscore_'+gameId+'.json',{signal:AbortSignal.timeout(4500)});if(r.ok){const g=(await r.json()).game;if(Number(g?.gameStatus)===3){comp={date:g.gameTimeUTC||g.gameEt};const p=[...(g.homeTeam?.players||[]),...(g.awayTeam?.players||[])].find(p=>Number(p.personId)===1641705);if(p&&String(p.played)==='0')voided=true;else if(p){const t=p.statistics||{},a={PTS:t.points,REB:t.reboundsTotal,AST:t.assists,BLK:t.blocks,STL:t.steals};if(L.fields.every(k=>Number.isInteger(a[k])))actual=a;}}}}catch{}
+ d={};
+ if(!actual&&!voided){
+ const aliases={'0022600339':{espnId:'401910088',date:'2026-12-03T01:00:00Z',opponent:'TOR'}};
+ const alias=aliases[gameId];if(!alias)return;
+ const r=await fetch(espn+alias.espnId,{signal:AbortSignal.timeout(4500)});if(!r.ok)return;d=await r.json();comp=d.header?.competitions?.[0];
+ if(!comp?.status?.type?.completed||comp.status.type.state!=='post'||Math.abs(Date.parse(comp.date)-Date.parse(alias.date))>3600000||!comp.competitors?.some(c=>['SA','SAS'].includes(c.team?.abbreviation))||!comp.competitors?.some(c=>c.team?.abbreviation===alias.opponent))return;
+ }
+ }else{const r=await fetch(espn+encodeURIComponent(gameId),{signal:AbortSignal.timeout(4500)});if(!r.ok)return;d=await r.json();comp=d.header?.competitions?.[0];if(!comp?.status?.type?.completed||comp.status.type.state!=='post')return;}
+
  for(const team of d.boxscore?.players||[])for(const group of team.statistics||[])for(const row of group.athletes||[]){
  if(String(row.athlete?.id)!=='5104157'&&!/^Victor Wembanyama$/i.test(row.athlete?.displayName||''))continue;
  if(row.didNotPlay===true){voided=true;continue;}
@@ -32,5 +42,5 @@ module.exports=async(req,res)=>{res.setHeader('Content-Type','application/json; 
  const pending=await R(['ZRANGEBYSCORE','wemby:league:pending','-inf',String(Date.now()-2*3600000),'LIMIT',0,1]);if(pending?.length)try{await finish(String(pending[0]));}catch(e){console.warn('Leaderboard settlement pending');}
  const year=L.season(new Date());const prefix='wemby:league:'+year;const completed=await R(['ZREVRANGE',prefix+':completed',0,0]);const gameId=completed?.[0];const [season,daily,result]=await Promise.all([rankings(prefix+':scores',year),gameId?rankings('wemby:league:game:'+gameId+':scores'):[],gameId?R(['GET','wemby:league:game:'+gameId+':result']):null]);
  const token=L.token(req);let personal=null;if(token){const id=L.id(token);const [name,points,games,exact,history]=await Promise.all([R(['HGET','wemby:league:names',id]),R(['ZSCORE',prefix+':scores',id]),R(['HGET',prefix+':games',id]),R(['HGET',prefix+':exact',id]),R(['HGETALL','wemby:league:history:'+id])]);if(name){const items=Array.isArray(history)?history.filter((_,i)=>i%2===1):[];personal={name,points:Number(points||0),games:Number(games||0),exact:Number(exact||0),history:items.map(x=>JSON.parse(x)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10)};}}
- return send(200,{year,season,daily,lastGame:result?JSON.parse(result):null,personal});
+ return send(200,{year,season,daily,lastGame:result?JSON.parse(result):null,personal,pending:!!pending?.length});
  }catch{return send(503,{error:'Leaderboard temporarily unavailable.'});}};
