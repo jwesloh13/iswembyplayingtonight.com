@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
  if(req.method==='POST'&&!sameOrigin(req))return send(403,{error:'Request not permitted'});
  try{
  const status=await require('../lib/status').read(),game=status.game||(status.source==='manual'&&!['off','no'].includes(status.status)?(await automatic(new Date(),redis)).game:null);
- if(!game||!/^[0-9]+$/.test(String(game.id))||!Number.isFinite(Date.parse(game.date)))return send(req.method==='GET'?200:409,{game:null,open:false,error:status.reason||'No confirmed game today.'});
+ if(['off','no'].includes(status.status)||!game||!/^[0-9]+$/.test(String(game.id))||!Number.isFinite(Date.parse(game.date)))return send(req.method==='GET'?200:409,{game:null,open:false,error:status.reason||'No confirmed game today.'});
  const cutoff=Date.parse(game.date)-900000,open=game.state==='pre'&&!['off','no'].includes(status.status)&&Date.now()<cutoff;
  const info={game:{id:String(game.id),opponent:game.opponent,date:game.date},cutoff:new Date(cutoff).toISOString(),open,serverTime:Date.now()};
  let token=cookie(req);
