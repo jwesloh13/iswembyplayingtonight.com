@@ -9,6 +9,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@vercel/functions": "^2.0.0"
   }
 }
