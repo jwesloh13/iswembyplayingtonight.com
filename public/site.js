@@ -60,7 +60,15 @@ async function makeShareCard(s){
  txt('IS WEMBY',82,286,916,110,'900');txt('PLAYING TONIGHT?',82,370,916,90,'900');line(82,410,998,410);
  txt('TONIGHT’S STATUS',82,486,916,28,'700',muted);
  g.fillStyle=silver?'#d4d7d9':'#191919';g.fillRect(82,520,916,390);
- const statusInk=silver?'#171717':'#ede9df';const status=String(s.status||'TBD.');g.textBaseline='alphabetic';txt(status,110,780,860,status.length>6?170:350,'900',statusInk);
+ const statusInk=silver?'#171717':'#ede9df';const status=String(s.status||'TBD.').trim();
+ // Center the visible glyph bounds, not the font's advance width or baseline.
+ g.save();g.fillStyle=statusInk;g.textAlign='left';g.textBaseline='alphabetic';
+ let size=status.length>6?170:350;let metrics;
+ do{g.font='900 '+size+'px Arial,sans-serif';metrics=g.measureText(status);if(metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight<=840&&metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent<=310)break;size-=2;}while(size>20);
+ const cx=82+916/2,cy=520+390/2;
+ const x=cx+(metrics.actualBoundingBoxLeft-metrics.actualBoundingBoxRight)/2;
+ const y=cy+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
+ g.fillText(status,x,y);g.restore();
  line(82,951,998,951);g.fillStyle=ink;g.font='700 43px Arial,sans-serif';wrapCard(g,s.joke||'',82,1025,916,55);
  line(44,1200,1036,1200,!silver);
  if(!silver){g.fillStyle='#ede9df';for(const x of [34,1046]){g.beginPath();g.arc(x,1200,19,0,Math.PI*2);g.fill();}g.fillStyle='#191919';let x=82;const seed=String(s.date||'wemby');for(let i=0;i<80&&x<995;i++){const w=2+(seed.charCodeAt(i%seed.length)+i*7)%6;g.fillRect(x,1218,w,27);x+=w+3;}}
