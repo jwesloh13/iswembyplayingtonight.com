@@ -61,31 +61,19 @@ async function makeSadCard(s){
  txt('THE DAILY WEMBY CHECK',82,108,916,28,'700',blue);txt(s.date,82,156,916,29,'400',blue);
  curve(()=>{g.moveTo(82,183);g.lineTo(998,183);},blue,2);
  txt('IS WEMBY PLAYING',82,280,916,86,'900');txt('TONIGHT?',82,369,916,100,'900');
- // Muted court-like backdrop and a hand-drawn sad basketball cartoon.
- ellipse(540,688,320,298,'#d3dce5');
- for(let k=0;k<7;k++){const x=215+k*103,y=444+(k%2)*35;curve(()=>{g.moveTo(x,y);g.lineTo(x-15,y+35);},'#a7bacb',5);}
- g.save();g.translate(540,660);
- // Shoulders, neck and plain black basketball jersey.
- shape(()=>{g.moveTo(-62,110);g.lineTo(-73,174);g.bezierCurveTo(-116,190,-206,187,-250,275);g.lineTo(-250,308);g.lineTo(250,308);g.lineTo(250,275);g.bezierCurveTo(206,187,116,190,73,174);g.lineTo(62,110);},'#25292e');
- shape(()=>{g.moveTo(-62,104);g.lineTo(-70,177);g.quadraticCurveTo(0,252,70,177);g.lineTo(62,104);},'#8c543b');
- curve(()=>{g.moveTo(-84,175);g.quadraticCurveTo(0,274,84,175);},'#d6dade',13);
- curve(()=>{g.moveTo(-165,200);g.quadraticCurveTo(-145,252,-150,308);g.moveTo(165,200);g.quadraticCurveTo(145,252,150,308);},'#b9c1ca',10);
- // Ears and long face.
- ellipse(-139,-13,31,48,'#a76849',ink,7);ellipse(139,-13,31,48,'#a76849',ink,7);
- shape(()=>{g.moveTo(-132,-119);g.bezierCurveTo(-141,-186,-77,-224,0,-224);g.bezierCurveTo(77,-224,141,-186,132,-119);g.lineTo(128,15);g.bezierCurveTo(125,94,76,157,0,169);g.bezierCurveTo(-76,157,-125,94,-128,15);},'#ae7150');
- // Short textured hair; no team insignia.
- shape(()=>{g.moveTo(-136,-112);g.lineTo(-145,-155);g.bezierCurveTo(-154,-207,-94,-249,-8,-250);g.bezierCurveTo(85,-253,155,-213,145,-153);g.lineTo(135,-112);g.bezierCurveTo(116,-147,103,-170,70,-176);g.bezierCurveTo(15,-159,-60,-174,-95,-174);g.quadraticCurveTo(-120,-153,-136,-112);},'#202124');
- for(let k=0;k<19;k++){const x=-115+(k%10)*25,y=-210+Math.floor(k/10)*24;curve(()=>{g.moveTo(x,y);g.quadraticCurveTo(x+7,y-12,x+15,y-3);},'#414144',4);}
- // Raised inner eyebrows, lowered eyelids, small frown.
- curve(()=>{g.moveTo(-103,-64);g.quadraticCurveTo(-67,-71,-34,-97);g.moveTo(103,-64);g.quadraticCurveTo(67,-71,34,-97);},'#282329',12);
- curve(()=>{g.moveTo(-101,-25);g.quadraticCurveTo(-67,-6,-37,-24);g.moveTo(101,-25);g.quadraticCurveTo(67,-6,37,-24);},ink,9);
- ellipse(-66,-13,10,8,ink);ellipse(66,-13,10,8,ink);
- curve(()=>{g.moveTo(-8,-19);g.quadraticCurveTo(-23,27,-4,33);g.quadraticCurveTo(10,37,19,28);},'#75432f',7);
- curve(()=>{g.moveTo(-39,95);g.quadraticCurveTo(0,56,39,95);},'#492b2b',10);
- // A single oversized blue cartoon tear.
- shape(()=>{g.moveTo(79,2);g.bezierCurveTo(67,28,55,42,63,57);g.bezierCurveTo(73,73,96,66,97,48);g.bezierCurveTo(97,35,85,15,79,2);},'#78b9e8','#527f9e',4);
- curve(()=>{g.moveTo(73,43);g.lineTo(72,49);},'#d9f2ff',4);
- g.restore();
+ // Reuse the site's original portrait and gently warp its expression.
+ if(!shareArt.complete||!shareArt.naturalWidth)await shareArt.decode();
+ const p=document.createElement('canvas');p.width=p.height=640;const q=p.getContext('2d');q.drawImage(shareArt,0,0,640,640);
+ const original=q.getImageData(0,0,640,640),edited=q.createImageData(640,640);
+ const regions=[{x:325,y:292,rx:76,ry:34,amount:19,kind:'mouth'},{x:267,y:159,rx:42,ry:24,amount:12,kind:'left'},{x:392,y:174,rx:43,ry:24,amount:12,kind:'right'}];
+ for(let y=0;y<640;y++)for(let x=0;x<640;x++){
+ let dy=0;for(const r of regions){const u=(x-r.x)/r.rx,v=(y-r.y)/r.ry;if(Math.abs(u)<1&&Math.abs(v)<1){const taper=(1-u*u)*(1-v*v);dy+=taper*r.amount*(r.kind==='mouth'?(2*u*u-0.65):(r.kind==='left'?-u:u));}}
+ const sy=Math.max(0,Math.min(639,y-dy)),y0=Math.floor(sy),f=sy-y0,y1=Math.min(639,y0+1),i=(y*640+x)*4;for(let k=0;k<4;k++)edited.data[i+k]=original.data[(y0*640+x)*4+k]*(1-f)+original.data[(y1*640+x)*4+k]*f;
+ }
+ q.putImageData(edited,0,0);
+ g.save();g.beginPath();g.roundRect(250,395,580,550,35);g.clip();g.drawImage(p,250,395,580,580);g.restore();
+ // A small tear emphasizes the sad expression without replacing the portrait.
+ shape(()=>{g.moveTo(600,590);g.bezierCurveTo(589,610,582,622,589,633);g.bezierCurveTo(599,644,616,635,615,623);g.bezierCurveTo(614,611,605,599,600,590);},'#79b8dc','#527f9e',3);
  // Mask lower jersey cleanly beneath the answer.
  g.fillStyle=paper;g.fillRect(60,956,960,240);
  g.save();g.fillStyle=ink;g.textAlign='left';g.textBaseline='alphabetic';g.font='900 190px Arial,sans-serif';const m=g.measureText('NO.');g.fillText('NO.',540+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,1048+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);g.restore();
