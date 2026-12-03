@@ -49,7 +49,53 @@ function cardText(ctx,text,x,y,maxWidth,size,weight='900',color='#fff'){
 function wrapCard(ctx,text,x,y,width,lineHeight){
   let line='';for(const word of text.split(' ')){const test=line?line+' '+word:word;if(ctx.measureText(test).width>width&&line){ctx.fillText(line,x,y);y+=lineHeight;line=word;}else line=test;}if(line)ctx.fillText(line,x,y);
 }
+// A dedicated, locally rendered cartoon edition for NO days.
+async function makeSadCard(s){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ const ink='#22252a',paper='#e8edf1',blue='#536b83';
+ const txt=(t,x,y,w,size,weight='700',color=ink)=>cardText(g,String(t),x,y,w,size,weight,color);
+ const ellipse=(x,y,rx,ry,fill,stroke=null,lw=5)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}};
+ const shape=(fn,fill,stroke=ink,lw=7)=>{g.beginPath();fn();g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.lineJoin='round';g.stroke();}};
+ const curve=(fn,color=ink,lw=8)=>{g.beginPath();fn();g.strokeStyle=color;g.lineWidth=lw;g.lineCap='round';g.stroke();};
+ g.fillStyle=paper;g.fillRect(0,0,1080,1350);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(34,34,1012,1282);
+ txt('THE DAILY WEMBY CHECK',82,108,916,28,'700',blue);txt(s.date,82,156,916,29,'400',blue);
+ curve(()=>{g.moveTo(82,183);g.lineTo(998,183);},blue,2);
+ txt('IS WEMBY PLAYING',82,280,916,86,'900');txt('TONIGHT?',82,369,916,100,'900');
+ // Muted court-like backdrop and a hand-drawn sad basketball cartoon.
+ ellipse(540,688,320,298,'#d3dce5');
+ for(let k=0;k<7;k++){const x=215+k*103,y=444+(k%2)*35;curve(()=>{g.moveTo(x,y);g.lineTo(x-15,y+35);},'#a7bacb',5);}
+ g.save();g.translate(540,660);
+ // Shoulders, neck and plain black basketball jersey.
+ shape(()=>{g.moveTo(-62,110);g.lineTo(-73,174);g.bezierCurveTo(-116,190,-206,187,-250,275);g.lineTo(-250,308);g.lineTo(250,308);g.lineTo(250,275);g.bezierCurveTo(206,187,116,190,73,174);g.lineTo(62,110);},'#25292e');
+ shape(()=>{g.moveTo(-62,104);g.lineTo(-70,177);g.quadraticCurveTo(0,252,70,177);g.lineTo(62,104);},'#8c543b');
+ curve(()=>{g.moveTo(-84,175);g.quadraticCurveTo(0,274,84,175);},'#d6dade',13);
+ curve(()=>{g.moveTo(-165,200);g.quadraticCurveTo(-145,252,-150,308);g.moveTo(165,200);g.quadraticCurveTo(145,252,150,308);},'#b9c1ca',10);
+ // Ears and long face.
+ ellipse(-139,-13,31,48,'#a76849',ink,7);ellipse(139,-13,31,48,'#a76849',ink,7);
+ shape(()=>{g.moveTo(-132,-119);g.bezierCurveTo(-141,-186,-77,-224,0,-224);g.bezierCurveTo(77,-224,141,-186,132,-119);g.lineTo(128,15);g.bezierCurveTo(125,94,76,157,0,169);g.bezierCurveTo(-76,157,-125,94,-128,15);},'#ae7150');
+ // Short textured hair; no team insignia.
+ shape(()=>{g.moveTo(-136,-112);g.lineTo(-145,-155);g.bezierCurveTo(-154,-207,-94,-249,-8,-250);g.bezierCurveTo(85,-253,155,-213,145,-153);g.lineTo(135,-112);g.bezierCurveTo(116,-147,103,-170,70,-176);g.bezierCurveTo(15,-159,-60,-174,-95,-174);g.quadraticCurveTo(-120,-153,-136,-112);},'#202124');
+ for(let k=0;k<19;k++){const x=-115+(k%10)*25,y=-210+Math.floor(k/10)*24;curve(()=>{g.moveTo(x,y);g.quadraticCurveTo(x+7,y-12,x+15,y-3);},'#414144',4);}
+ // Raised inner eyebrows, lowered eyelids, small frown.
+ curve(()=>{g.moveTo(-103,-64);g.quadraticCurveTo(-67,-71,-34,-97);g.moveTo(103,-64);g.quadraticCurveTo(67,-71,34,-97);},'#282329',12);
+ curve(()=>{g.moveTo(-101,-25);g.quadraticCurveTo(-67,-6,-37,-24);g.moveTo(101,-25);g.quadraticCurveTo(67,-6,37,-24);},ink,9);
+ ellipse(-66,-13,10,8,ink);ellipse(66,-13,10,8,ink);
+ curve(()=>{g.moveTo(-8,-19);g.quadraticCurveTo(-23,27,-4,33);g.quadraticCurveTo(10,37,19,28);},'#75432f',7);
+ curve(()=>{g.moveTo(-39,95);g.quadraticCurveTo(0,56,39,95);},'#492b2b',10);
+ // A single oversized blue cartoon tear.
+ shape(()=>{g.moveTo(79,2);g.bezierCurveTo(67,28,55,42,63,57);g.bezierCurveTo(73,73,96,66,97,48);g.bezierCurveTo(97,35,85,15,79,2);},'#78b9e8','#527f9e',4);
+ curve(()=>{g.moveTo(73,43);g.lineTo(72,49);},'#d9f2ff',4);
+ g.restore();
+ // Mask lower jersey cleanly beneath the answer.
+ g.fillStyle=paper;g.fillRect(60,956,960,240);
+ g.save();g.fillStyle=ink;g.textAlign='left';g.textBaseline='alphabetic';g.font='900 190px Arial,sans-serif';const m=g.measureText('NO.');g.fillText('NO.',540+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,1048+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);g.restore();
+ g.fillStyle=blue;g.font='700 34px Arial,sans-serif';g.textAlign='center';g.fillText('Basketball has been temporarily cancelled.',540,1165);g.textAlign='left';
+ curve(()=>{g.moveTo(82,1202);g.lineTo(998,1202);},blue,2);
+ txt('iswembyplayingtonight.com',82,1284,916,36,'700');
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-no-sad-edition.png',{type:'image/png'});
+}
 async function makeShareCard(s){
+ if(s.status==='NO.'&&s.cardStyle==='sad')return makeSadCard(s);
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
  const silver=s.cardStyle==='silver',ink=silver?'#f4f4f4':'#191919',muted=silver?'#bec2c6':'#625c50',rule=silver?'#74797e':'#a29b8e';
  const txt=(t,x,y,w,size,weight='700',color=ink)=>cardText(g,String(t),x,y,w,size,weight,color);
@@ -80,7 +126,7 @@ const stylePicker=document.createElement('div');
 stylePicker.hidden=true;
 stylePicker.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
 const styleLabel=document.createElement('span');styleLabel.textContent='Card style';styleLabel.style.cssText='width:100%;font-size:12px;color:#69675f';stylePicker.append(styleLabel);
-for(const [value,label] of [['ticket','Vintage Ticket'],['silver','Silver Edition']]){
+for(const [value,label] of [['ticket','Vintage Ticket'],['silver','Silver Edition'],['sad','Sad Wemby']]){
  const b=document.createElement('button');b.type='button';b.dataset.cardStyle=value;b.textContent=label;b.style.cssText='flex:1;padding:9px 6px;border:1px solid #a8a8a8;border-radius:6px;font:600 12px Arial;cursor:pointer';stylePicker.append(b);
  b.addEventListener('click',()=>{if(shareSnapshot)openShare({...shareSnapshot,cardStyle:value});});
 }
@@ -115,8 +161,8 @@ async function makeLeagueCard(s){
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+s.kind+'-'+(silver?'silver':'ticket')+'-'+s.gameId+'.png',{type:'image/png'});
 }
 async function openShare(snapshot){
- const generation=++shareGeneration;shareSnapshot=snapshot;shareFile=null;control('[data-native]').disabled=true;control('[data-save]').disabled=true;control('[data-preview]').removeAttribute('src');
- const league=!!snapshot.kind;stylePicker.hidden=false;for(const b of stylePicker.querySelectorAll('[data-card-style]')){const selected=b.dataset.cardStyle===(snapshot.cardStyle||'ticket');b.setAttribute('aria-pressed',String(selected));b.style.background=selected?'#191919':'#fff';b.style.color=selected?'#fff':'#191919';}control('#share-heading').textContent=snapshot.kind==='result'?'Share your results':league?'Share your prediction':'Share tonight’s status';control('[data-preview]').alt=league?'Your Wemby league share card':'Generated Wemby status share card';feedback.textContent='Creating your card…';
+ if(snapshot.status==='NO.'&&!snapshot.kind&&!snapshot.cardStyle)snapshot={...snapshot,cardStyle:'sad'};const generation=++shareGeneration;shareSnapshot=snapshot;shareFile=null;control('[data-native]').disabled=true;control('[data-save]').disabled=true;control('[data-preview]').removeAttribute('src');
+ const league=!!snapshot.kind;stylePicker.hidden=false;for(const b of stylePicker.querySelectorAll('[data-card-style]')){b.hidden=b.dataset.cardStyle==='sad'&&(!!snapshot.kind||snapshot.status!=='NO.');b.style.display=b.hidden?'none':'';const selected=b.dataset.cardStyle===(snapshot.cardStyle||'ticket');b.setAttribute('aria-pressed',String(selected));b.style.background=selected?'#191919':'#fff';b.style.color=selected?'#fff':'#191919';}control('#share-heading').textContent=snapshot.kind==='result'?'Share your results':league?'Share your prediction':'Share tonight’s status';control('[data-preview]').alt=league?'Your Wemby league share card':'Generated Wemby status share card';feedback.textContent='Creating your card…';
  if(!shareDialog.open)shareDialog.showModal();
  try{const file=await (league?makeLeagueCard(snapshot):makeShareCard(snapshot));if(generation!==shareGeneration||!shareDialog.open)return;shareFile=file;if(shareObjectUrl)URL.revokeObjectURL(shareObjectUrl);shareObjectUrl=URL.createObjectURL(file);control('[data-preview]').src=shareObjectUrl;control('[data-save]').disabled=false;const supported=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]});control('[data-native]').disabled=!supported;control('[data-native]').hidden=!supported;feedback.textContent=supported?'Share your card directly or save it for later.':'Save your image and upload it to your favorite app.';}catch{feedback.textContent='Could not create the image. You can still copy the link.';}
 }
