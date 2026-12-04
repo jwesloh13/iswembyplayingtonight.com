@@ -1,0 +1,27 @@
+/* Christmas Day only: applied by Central Time date gate in christmas.js. */
+.xmas-decor,.xmas-banner{display:none}
+.christmas-day{--paper:#fff8e7;--ink:#153a2b;--muted:#625542;--rule:#cbbd91;--line:#cbbd91;--green:#17603a}
+.christmas-day body{background:radial-gradient(ellipse at 50% 0,#fffdf1 0,#fff8e7 48%,#f0e5c6 100%);color:var(--ink);padding-top:30px}
+.christmas-day .shell,.christmas-day .wrap{position:relative;z-index:1}
+.christmas-day header{border-bottom:3px double #b32132}
+.christmas-day footer{border-top:3px double #b32132}
+.christmas-day .xmas-banner{display:block;align-self:center;text-align:center;width:fit-content;max-width:100%;margin:0 auto 24px;padding:10px 17px;background:#a51f30;color:#fff8dd;border:2px solid #e8bd65;border-radius:7px;box-shadow:0 4px 0 #7a1924;font-size:clamp(10px,2vw,14px);font-weight:900;letter-spacing:1.5px;line-height:1.5}
+.christmas-day .status{filter:drop-shadow(0 3px 0 #f2d395) drop-shadow(0 0 15px #d4b45888)}
+.christmas-day .prediction-panel,.christmas-day .mvp-poll,.christmas-day .league-board,.christmas-day .player-stats,.christmas-day .wrap main>section{background:#fffdf4;border:2px solid #236044;border-radius:12px;padding:18px;box-shadow:0 0 0 3px #edcf83,0 8px 20px #283d2912}
+.christmas-day .prediction-submit,.christmas-day .primary{background:#a51f30;color:#fff;border-color:#a51f30}
+.christmas-day .xmas-decor{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.christmas-day .xmas-lights{position:fixed;top:0;left:0;width:100%;display:flex;justify-content:space-around;gap:7px;background:#103b2b;border-bottom:2px solid #bfa56b;padding:0 9px 6px;z-index:5;height:29px;box-shadow:0 3px 15px #153a2b55}
+.xmas-bulb{position:relative;display:block;width:11px;height:17px;margin-top:4px;border-radius:48% 48% 55% 55%;background:var(--bulb);box-shadow:0 0 8px var(--bulb),0 0 15px var(--bulb);animation:xmas-glow 3.6s ease-in-out infinite alternate;animation-delay:var(--phase)}
+.xmas-bulb:before{content:'';position:absolute;left:25%;top:-4px;width:50%;height:5px;border-radius:2px;background:#9aa88f}
+.xmas-tree{position:fixed;bottom:14px;width:clamp(95px,15vw,220px);height:clamp(150px,23vw,340px);filter:drop-shadow(0 8px 8px #153a2b33)}
+.xmas-tree-left{left:14px}.xmas-tree-right{right:14px}
+.xmas-star{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:clamp(25px,4vw,52px);color:#efbb37;text-shadow:0 0 15px #ffca41;z-index:2}
+.xmas-branch{position:absolute;left:50%;top:calc(12% + var(--tier)*19%);width:calc(56% + var(--tier)*22%);height:43%;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(135deg,#347d49,#0e4833);z-index:1}
+.xmas-trunk{position:absolute;left:43%;top:85%;width:14%;height:12%;background:#7e4b29;border-radius:2px}
+.xmas-ornament{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--bulb);box-shadow:0 0 7px var(--bulb),0 0 13px var(--bulb);z-index:2;animation:xmas-glow 4s ease-in-out infinite alternate;animation-delay:var(--phase)}
+.xmas-flake{position:absolute;top:-25px;color:#b3d1e2;text-shadow:0 0 3px white;animation:xmas-fall var(--fall) linear infinite;animation-delay:var(--delay);font-style:normal;opacity:.65}
+@keyframes xmas-glow{0%,15%{opacity:.72;filter:brightness(.85)}75%,100%{opacity:1;filter:brightness(1.25)}}
+@keyframes xmas-fall{from{transform:translate3d(0,-3vh,0)}to{transform:translate3d(35px,105vh,0)}}
+@media(max-width:1150px){.xmas-tree{opacity:.3;width:100px;height:150px;bottom:5px}.xmas-tree-left{left:-30px}.xmas-tree-right{right:-30px}}
+@media(max-width:550px){.xmas-bulb:nth-child(2n){display:none}.christmas-day .xmas-banner{margin-bottom:16px}.christmas-day .prediction-panel,.christmas-day .player-stats,.christmas-day .mvp-poll,.christmas-day .league-board{padding:12px}}
+@media(prefers-reduced-motion:reduce){.xmas-bulb,.xmas-ornament,.xmas-flake{animation:none}.xmas-flake{display:none}}
