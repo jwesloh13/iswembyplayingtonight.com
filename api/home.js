@@ -1,7 +1,7 @@
 const fs=require('node:fs/promises'),path=require('node:path');const {read}=require('../lib/status');
 const zone='America/Chicago';
 const dateKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-const states={yes:['YES.','The alien has been cleared for takeoff.','PLAYING','#17603a','Victor Wembanyama is listed as playing tonight.'],no:['NO.','Basketball has been temporarily cancelled.','OUT','#a52a2a','Victor Wembanyama is listed as out tonight.'],off:['NO GAME.','Go spend time with your family.','OFF DAY','#232323','No game tonight.'],questionable:['MAYBE.','San Antonio is collectively holding its breath.','QUESTIONABLE','#926000','Victor Wembanyama is listed as questionable tonight.']};
+const states={yes:['YES.','The alien has been cleared for takeoff.','PLAYING','#17603a','Victor Wembanyama is listed as playing tonight.'],no:['NO.','Basketball has been temporarily cancelled.','OUT','#a52a2a','Victor Wembanyama is listed as out tonight.'],off:['NO.','Go spend time with your family.','OFF DAY','#a52a2a','No game tonight.'],questionable:['MAYBE.','San Antonio is collectively holding its breath.','QUESTIONABLE','#926000','Victor Wembanyama is listed as questionable tonight.']};
 const pending=['TBD.','The basketball gods have not spoken yet.','AWAITING TODAY’S UPDATE','#232323','Today’s status has not been published yet.'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 module.exports=async function(req,res){
