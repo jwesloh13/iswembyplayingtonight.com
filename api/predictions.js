@@ -1,7 +1,7 @@
 const league=require('../lib/league');
 const crypto=require('node:crypto');const {automatic}=require('../lib/automatic');
 const fields={PTS:150,REB:70,AST:50,BLK:40,STL:40};
-async function redis(command){if(!process.env.KV_REST_API_URL||!process.env.KV_REST_API_TOKEN)throw Error('Storage unavailable');const r=await fetch(process.env.KV_REST_API_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.KV_REST_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('Storage unavailable');const j=await r.json();if(j.error)throw Error('Storage unavailable');return j.result;}
+async function redis(command){if(!process.env.UPSTASH_REDIS_REST_URL||!process.env.UPSTASH_REDIS_REST_TOKEN)throw Error('Storage unavailable');const r=await fetch(process.env.UPSTASH_REDIS_REST_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.UPSTASH_REDIS_REST_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('Storage unavailable');const j=await r.json();if(j.error)throw Error('Storage unavailable');return j.result;}
 function cookie(req){return String(req.headers.cookie||'').match(/(?:^|;\s*)wemby_guess=([a-f0-9]{64})(?:;|$)/)?.[1]||'';}
 function identity(token){return crypto.createHash('sha256').update(token).digest('hex');}
 function sameOrigin(req){try{const u=new URL(req.headers.origin);return u.origin===req.headers.origin&&u.host===req.headers.host&&(!process.env.VERCEL||u.protocol==='https:')&&(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin')&&String(req.headers['content-type']||'').split(';')[0].trim()==='application/json';}catch{return false;}}
