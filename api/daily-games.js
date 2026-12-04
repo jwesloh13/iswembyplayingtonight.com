@@ -7,7 +7,7 @@ function result(c,record){return {trivia:record?.trivia?{...record.trivia,answer
 const atomic="local raw=redis.call('HGET',KEYS[1],ARGV[1]); local r=raw and cjson.decode(raw) or {}; if not r[ARGV[2]] then r[ARGV[2]]=cjson.decode(ARGV[3]); redis.call('HSET',KEYS[1],ARGV[1],cjson.encode(r)); redis.call('HSET',KEYS[2],ARGV[4],ARGV[5]); local score=0; if r.trivia then score=score+r.trivia.score*100 end; if r.guess then score=score+r.guess.score end; redis.call('ZADD',KEYS[3],score,ARGV[4]); redis.call('EXPIRE',KEYS[3],8640000); end; return cjson.encode(r)";
 module.exports=async(req,res)=>{res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','private, no-store');const send=(n,d)=>{res.statusCode=n;res.end(JSON.stringify(d));};try{const url=new URL(req.url,'https://iswembyplayingtonight.com'),mode=url.searchParams.get('mode')||'challenge',today=G.day(new Date());
 if(req.method==='GET'&&mode==='stats'){res.setHeader('Cache-Control','public, max-age=60, s-maxage=300');return send(200,await G.dashboard());}
-if(req.method==='GET'&&mode==='bingo')return send(200,await G.bingo());
+if(req.method==='GET'&&mode==='bingo')return send(200,await require('../lib/bingo-league').play(req,res,await G.bingo()));
 if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed'});
 const date=url.searchParams.get('date')||today;if(!validDate(date)||date>today||G.number(today)-G.number(date)>30)return send(400,{error:'Invalid day'});
 const c=await G.challenge(date);let t=token(req),existing=L.token(req),id=existing?L.id(existing):t?L.id(t):null;
