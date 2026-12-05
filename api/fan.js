@@ -1,1 +1,0 @@
-module.exports=(req,res)=>{res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','application/json');if(req.method!=='GET'){res.statusCode=405;return res.end('{}');}const f=require('../lib/fan').ensure(req,res);res.end(JSON.stringify({name:f.name}));};
