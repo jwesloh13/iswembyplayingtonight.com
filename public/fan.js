@@ -1,0 +1,1 @@
+(()=>{const load=()=>{fetch('/api/fan',{cache:'no-store',credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{document.querySelectorAll('[data-fan-name]').forEach(n=>n.textContent='Playing as '+d.name);}).catch(()=>{document.querySelectorAll('[data-fan-name]').forEach(n=>n.textContent='Fan name unavailable — refresh to retry');});};load();})();
