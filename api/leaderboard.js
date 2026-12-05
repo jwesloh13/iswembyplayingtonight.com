@@ -10,7 +10,7 @@ async function finish(gameId){
  d={};
  if(!actual&&!voided){
  const aliases={'0022600339':{espnId:'401910088',date:'2026-12-03T01:00:00Z',opponent:'TOR'}};
- const alias=aliases[gameId];if(!alias)return;
+ let alias=aliases[gameId];if(!alias){try{const m=JSON.parse(await R(['GET','wemby:bingo:espn-map:'+gameId])||'null');if(m)alias={espnId:m.id,date:m.date,opponent:m.opponent};}catch{}}if(!alias)return;
  const r=await fetch(espn+alias.espnId,{signal:AbortSignal.timeout(4500)});if(!r.ok)return;d=await r.json();comp=d.header?.competitions?.[0];
  if(!comp?.status?.type?.completed||comp.status.type.state!=='post'||Math.abs(Date.parse(comp.date)-Date.parse(alias.date))>3600000||!comp.competitors?.some(c=>['SA','SAS'].includes(c.team?.abbreviation))||!comp.competitors?.some(c=>c.team?.abbreviation===alias.opponent))return;
  }
