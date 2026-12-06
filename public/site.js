@@ -88,7 +88,7 @@ async function makeDailyStatusCard(s){
  const date=s.dayKey||day(new Date()),n=Math.floor(Date.parse(date+'T00:00:00Z')/86400000),mod=(a,b)=>((a%b)+b)%b;
  const status=s.status||'TBD.',yes=status==='YES.',no=status==='NO.',off=s.tag==='OFF DAY';
  const teams={ATL:['HAWKS','ATL', '#a92334'],BOS:['CELTICS','BOS','#17643a'],BKN:['NETS','BKN','#46484c'],CHA:['HORNETS','CHA','#087b85'],CHI:['BULLS','CHI','#ae2337'],CLE:['CAVALIERS','CLE','#78253c'],DAL:['MAVERICKS','DAL','#0753a0'],DEN:['NUGGETS','DEN','#183c72'],DET:['PISTONS','DET','#a82b40'],GSW:['WARRIORS','GSW','#1757a6'],HOU:['ROCKETS','HOU','#a91939'],IND:['PACERS','IND','#8a691a'],LAC:['CLIPPERS','LAC','#a52a40'],LAL:['LAKERS','LAL','#613898'],MEM:['GRIZZLIES','MEM','#476a98'],MIA:['HEAT','MIA','#a92136'],MIL:['BUCKS','MIL','#225f43'],MIN:['TIMBERWOLVES','MIN','#1a5376'],NOP:['PELICANS','NOP','#23466d'],NYK:['KNICKS','NYK','#1052a1'],OKC:['THUNDER','OKC','#0871a5'],ORL:['MAGIC','ORL','#17599c'],PHI:['76ERS','PHI','#2459a0'],PHX:['SUNS','PHX','#7e426f'],POR:['TRAIL BLAZERS','POR','#a52537'],SAC:['KINGS','SAC','#65448f'],TOR:['RAPTORS','TOR','#a9223b'],UTA:['JAZZ','UTA','#614494'],WAS:['WIZARDS','WAS','#284a76']};
- const opponent=s.game?.opponent,team=teams[opponent]||[opponent||'','', '#384d60'],game=!!(opponent&&s.game?.date&&Number.isFinite(Date.parse(s.game.date))),accent=yes?'#8ff0aa':no?'#ff919a':'#ffe09b',right=game?team[2]:yes?'#175a3b':no?'#65303b':'#5c4e35',variant=mod(n,4);
+ const opponent=s.game?.opponent,team=teams[opponent]||[opponent||'','', '#384d60'],game=!!(opponent&&s.game?.date&&Number.isFinite(Date.parse(s.game.date))),ice=no&&date==='2026-12-06',accent=ice?'#dce9f5':yes?'#8ff0aa':no?'#ff919a':'#ffe09b',right=ice?'#526b85':game?team[2]:yes?'#175a3b':no?'#65303b':'#5c4e35',variant=mod(n,4);
  const text=(t,x,y,size,max=920,color='#fff',weight='900',font='Arial')=>{g.save();g.textAlign='center';g.fillStyle=color;do{g.font=weight+' '+size+'px '+font;size-=2;}while(g.measureText(String(t)).width>max&&size>12);g.fillText(String(t),x,y);g.restore();};
  const line=(x,y,x2,y2,col='#ffffff77',w=2)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();};
  const poly=(points,fill)=>{g.fillStyle=fill;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
@@ -96,8 +96,8 @@ async function makeDailyStatusCard(s){
  const cut=[780,620,870,700][variant];poly([[cut,0],[1080,0],[1080,1350],[cut-410,1350]],right);poly([[cut-42,0],[cut,0],[cut-410,1350],[cut-452,1350]],'#ffffff12');
  // Thin court markings, not simulated photography.
  g.save();g.globalAlpha=.12;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(540,650,390,0,Math.PI*2);g.stroke();g.beginPath();g.arc(540,650,160,0,Math.PI*2);g.stroke();line(0,650,1080,650,'#fff',3);g.restore();
- text(game?'GAMEDAY':off?'OFF DAY':'WEMBY WATCH',540,188,170,950,'#fff','italic 900','Arial');
- g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(208,218,664,62);text('IS WEMBY PLAYING TONIGHT?',540,258,36,620);
+ if(!off)text(game?'GAMEDAY':'WEMBY WATCH',540,188,170,950,'#fff','italic 900','Arial');
+ g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(208,off?110:218,664,62);text('IS WEMBY PLAYING TONIGHT?',540,off?150:258,36,620);
  // Use the site's existing original Wemby illustration. Keep it contained so the status remains dominant.
  try{if(!shareArt.complete||!shareArt.naturalWidth)await shareArt.decode();g.save();g.beginPath();g.arc(540,505,184,0,Math.PI*2);g.clip();g.drawImage(shareArt,356,321,368,368);g.restore();g.strokeStyle='#ffffffaa';g.lineWidth=4;g.beginPath();g.arc(540,505,184,0,Math.PI*2);g.stroke();}catch{}
  if(game){text('SAS',170,480,86,220);text('SPURS',170,532,30,235);text(team[1]||opponent,910,480,86,220);text(team[0],910,532,30,240);}
@@ -108,7 +108,7 @@ async function makeDailyStatusCard(s){
  text(jokes[mod(n,jokes.length)],540,990,38,950,'#fff','italic 700','Georgia');
  poly([[88,1021],[1015,1021],[990,1090],[65,1090]],'#f5f5f5');text(s.date||date,540,1068,48,870,'#151921','italic 900');
  if(game){text('SPURS '+(s.game.away===true?'AT':s.game.away===false?'VS':' / ')+' '+team[0],540,1148,55,950);text(new Date(s.game.date).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'})+' CT',540,1196,39,950,'#e2e8ed');}
- else text(off?'NO SPURS GAME TODAY':no?'NOT PLAYING':status==='MAYBE.'?'QUESTIONABLE':'STATUS PENDING',540,1160,45,950);
+ else if(!off)text(no?'NOT PLAYING':status==='MAYBE.'?'QUESTIONABLE':'STATUS PENDING',540,1160,45,950);
  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(90,1230,900,80);text('iswembyplayingtonight.com',540,1283,44,850);
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+date+'-'+status.toLowerCase().replace(/[^a-z]/g,'')+'.png',{type:'image/png'});
 }
