@@ -13,6 +13,6 @@ function build(){
  const main=document.querySelector('main');if(main)main.prepend(banner);
  document.body.append(layer);return {layer,banner};
 }
-function sync(){const active=christmas(new Date());root.classList.toggle('christmas-day',active);if(active&&!decorations)decorations=build();if(!active&&decorations){decorations.layer.remove();decorations.banner.remove();decorations=null;}const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=active?'#103b2b':'#f7f5ef';}
+function sync(){const active=christmas(new Date())||new URLSearchParams(location.search).get('preview')==='christmas';root.classList.toggle('christmas-day',active);if(active&&!decorations)decorations=build();if(!active&&decorations){decorations.layer.remove();decorations.banner.remove();decorations=null;}const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=active?'#103b2b':'#f7f5ef';}
 sync();setInterval(sync,1000);document.addEventListener('visibilitychange',sync);
 })();
