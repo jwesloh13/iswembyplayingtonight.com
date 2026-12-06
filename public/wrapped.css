@@ -93,3 +93,24 @@
 #stage.campaign.illustrated .metric-cell strong{font-size:clamp(30px,8vw,55px)}
 }
 @media(prefers-reduced-motion:reduce){#stage.campaign.illustrated .poster-art{animation:none}}
+
+/* Two real columns, not a twelve-row image span. Slide numbers below are displayed number minus one. */
+#stage.campaign.illustrated #story{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;align-items:center;align-content:center}
+#stage.campaign.illustrated #story>.poster-copy{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-width:0}
+#stage.campaign.illustrated #story>.poster-art{grid-column:2;grid-row:1;display:block;width:100%;height:auto;max-height:68svh;object-fit:contain;min-width:0;animation:reveal .45s both}
+#stage.campaign:is(.slide-1,.slide-4,.slide-5,.slide-7,.slide-9,.slide-10) #story{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:clamp(12px,2vw,36px)}
+#stage.campaign:is(.slide-1,.slide-4,.slide-5,.slide-7,.slide-9,.slide-10) #story>.poster-art{max-height:70svh;object-position:center}
+#stage.campaign:is(.slide-1,.slide-7,.slide-10) h2{font-size:clamp(36px,4.9vw,82px);overflow-wrap:normal}
+#stage.campaign:is(.slide-4,.slide-5,.slide-7) .stat{font-size:clamp(70px,11vw,175px)}
+#stage.campaign #controls{position:sticky;bottom:0;background:var(--paper);color:var(--ink);z-index:8;padding:10px 0;flex-shrink:0}
+#stage.campaign #next,#stage.campaign #back{min-width:48px;min-height:44px;font-size:21px;touch-action:manipulation}
+#stage.campaign #next:not(:disabled){background:var(--ink);color:var(--paper)}
+#stage.campaign #story{touch-action:pan-y}
+#stage.campaign .poster-art{pointer-events:none;user-select:none}
+@media(max-width:720px){
+#stage.campaign.illustrated #story{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+#stage.campaign.illustrated #story>.poster-art{order:-1;width:100%;height:auto;max-height:44svh;aspect-ratio:auto;object-fit:contain;align-self:center;margin:0}
+#stage.campaign.illustrated #story>.poster-copy{width:100%}
+#stage.campaign:is(.slide-1,.slide-7,.slide-10) h2{font-size:clamp(33px,8.5vw,60px)}
+#stage.campaign:is(.slide-4,.slide-5,.slide-7) .stat{font-size:clamp(70px,20vw,145px)}
+}
