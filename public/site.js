@@ -108,7 +108,7 @@ async function makeDailyStatusCard(s){
  text(jokes[mod(n,jokes.length)],540,990,38,950,'#fff','italic 700','Georgia');
  poly([[88,1021],[1015,1021],[990,1090],[65,1090]],'#f5f5f5');text(s.date||date,540,1068,48,870,'#151921','italic 900');
  if(game){text('SPURS '+(s.game.away===true?'AT':s.game.away===false?'VS':' / ')+' '+team[0],540,1148,55,950);text(new Date(s.game.date).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'})+' CT',540,1196,39,950,'#e2e8ed');}
- else text(off?'NO SPURS GAME TODAY':no?'NOT PLAYING':status==='MAYBE.'?'QUESTIONABLE':'STATUS PENDING',540,1160,45,950);
+ else if(!off)text(no?'NOT PLAYING':status==='MAYBE.'?'QUESTIONABLE':'STATUS PENDING',540,1160,45,950);
  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(90,1230,900,80);text('iswembyplayingtonight.com',540,1283,44,850);
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+date+'-'+status.toLowerCase().replace(/[^a-z]/g,'')+'.png',{type:'image/png'});
 }
