@@ -27,3 +27,11 @@
 #story h2{font-size:clamp(46px,8vw,125px)}
 #story .stat{font-size:clamp(100px,19vw,290px)}
 @media(max-width:720px){#story,#stage.layout-4 #story,#stage.layout-3 #story,#stage.layout-5 #story,#stage.purple #story{padding:10px 0 18px;justify-content:flex-end;min-height:65svh}.hero-art,#stage.layout-4 .hero-art{width:clamp(115px,39vw,220px);max-height:28svh;right:4%;top:1%;opacity:1;transform:none;animation:reveal .5s both}#story h2{font-size:clamp(38px,10vw,72px)}#story .stat{font-size:clamp(78px,22vw,155px)}}
+
+/* Editorial artwork: substantial but secondary to the statistic. */
+#stage[class*="layout-"] #story{padding-right:40%}
+#stage[class*="layout-"] .hero-art{width:clamp(230px,42vw,620px);right:-1%;top:50%;max-height:86%;opacity:1;overflow:hidden}
+#stage[class*="layout-"] .portrait-art{width:clamp(180px,32vw,460px);right:4%;border:0;border-radius:0;object-fit:contain}
+#stage[class*="layout-"] h2{font-size:clamp(42px,7vw,110px);overflow-wrap:normal}
+#stage[class*="layout-"] .stat{font-size:clamp(86px,15vw,240px)}
+@media(max-width:720px){#stage[class*="layout-"] #story{padding:10px 0 18px;min-height:65svh;justify-content:flex-start}#stage[class*="layout-"] .hero-art{position:relative;order:0;top:auto;right:auto;width:min(76vw,330px);max-height:29svh;align-self:center;transform:none;z-index:0;animation:reveal .5s both}#stage[class*="layout-"] .portrait-art{width:min(60vw,260px)}#stage[class*="layout-"] h2{font-size:clamp(38px,10vw,72px)}#stage[class*="layout-"] .stat{font-size:clamp(78px,22vw,155px)}}
