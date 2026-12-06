@@ -35,3 +35,44 @@
 #stage[class*="layout-"] h2{font-size:clamp(42px,7vw,110px);overflow-wrap:normal}
 #stage[class*="layout-"] .stat{font-size:clamp(86px,15vw,240px)}
 @media(max-width:720px){#stage[class*="layout-"] #story{padding:10px 0 18px;min-height:65svh;justify-content:flex-start}#stage[class*="layout-"] .hero-art{position:relative;order:0;top:auto;right:auto;width:min(76vw,330px);max-height:29svh;align-self:center;transform:none;z-index:0;animation:reveal .5s both}#stage[class*="layout-"] .portrait-art{width:min(60vw,260px)}#stage[class*="layout-"] h2{font-size:clamp(38px,10vw,72px)}#stage[class*="layout-"] .stat{font-size:clamp(78px,22vw,155px)}}
+
+/* Original campaign poster system. */
+#stage.campaign{background:var(--paper);color:var(--ink);padding:clamp(12px,2vw,30px);min-height:100svh}
+#stage.campaign:before,#stage.campaign:after{display:none}
+#stage.campaign #story{position:relative;display:flex;isolation:isolate;flex:1;min-height:72svh;padding:clamp(22px,4vw,64px);align-items:flex-start;justify-content:center;text-align:left;overflow:hidden}
+#stage.campaign.illustrated #story{padding-right:48%}
+#stage.campaign .poster-art{position:absolute;right:0;top:0;width:47%;height:100%;object-fit:cover;object-position:center;z-index:-1;animation:poster-enter .65s cubic-bezier(.2,.8,.2,1) both}
+#stage.campaign h2{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:900;font-stretch:condensed;font-size:clamp(46px,6.5vw,112px);line-height:.9;letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere;text-transform:uppercase}
+#stage.campaign .stat{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:clamp(100px,17vw,270px);line-height:.92;letter-spacing:-.045em}
+#stage.campaign .hero-caption{font-size:clamp(15px,2vw,24px)!important;max-width:100%;letter-spacing:.02em}
+#stage.campaign .eyebrow{font-size:11px;letter-spacing:.18em;margin-bottom:20px}
+#stage.campaign .metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:14px}
+#stage.campaign .metric-cell{border-top:2px solid currentColor;min-width:0}
+#stage.campaign .metric-cell strong{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:clamp(36px,6vw,90px);letter-spacing:-.025em}
+#stage.campaign .slide-details{max-width:100%;z-index:1}
+#stage.campaign .slide-details p{font-size:14px!important;max-width:100%}
+#stage.campaign.slide-0 #story,#stage.campaign.slide-23 #story{justify-content:flex-end}
+#stage.campaign.slide-0 h2{font-size:clamp(72px,10vw,160px);line-height:.78}
+#stage.campaign.slide-3 .stat,#stage.campaign.slide-6 .stat{font-size:clamp(110px,19vw,310px)}
+#stage.campaign.slide-4 .poster-art,#stage.campaign.slide-5 .poster-art{object-position:70% center}
+#stage.campaign.slide-12 #story,#stage.campaign.slide-14 #story{justify-content:flex-start}
+#stage.campaign.slide-22 .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#stage.campaign.data-led #story{max-width:1100px;width:100%;margin:auto}
+#stage.campaign.data-led .metric-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#stage.campaign.data-led .metric-cell strong{font-size:clamp(40px,9vw,145px)}
+@keyframes poster-enter{from{clip-path:inset(0 0 0 100%);transform:scale(1.06)}to{clip-path:inset(0);transform:scale(1)}}
+@media(max-width:720px){
+#stage.campaign{padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#stage.campaign #story,#stage.campaign.illustrated #story{padding:14px 9px;min-height:65svh;justify-content:flex-start}
+#stage.campaign .poster-art{position:relative;order:-2;width:100%;height:auto;max-height:34svh;aspect-ratio:1.35;object-fit:cover;z-index:0;margin:0 0 12px;animation:poster-enter .55s both}
+#stage.campaign h2,#stage.campaign.slide-0 h2{font-size:clamp(42px,10vw,78px);line-height:.87}
+#stage.campaign .stat,#stage.campaign.slide-3 .stat,#stage.campaign.slide-6 .stat{font-size:clamp(88px,24vw,170px)}
+#stage.campaign .eyebrow{margin:4px 0 9px}
+#stage.campaign .metric-grid{gap:8px 14px;margin:8px 0}
+#stage.campaign .metric-cell strong{font-size:clamp(30px,9vw,55px)}
+#stage.campaign .hero-caption{font-size:15px!important;margin:8px 0!important}
+#stage.campaign .slide-details{margin-top:7px}
+#stage.campaign .cutoff{margin:8px 0}
+#stage.campaign.slide-22 .poster-art{max-height:25svh}
+}
+@media(prefers-reduced-motion:reduce){#stage.campaign .poster-art{animation:none}}
