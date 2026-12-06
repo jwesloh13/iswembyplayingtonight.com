@@ -19,3 +19,11 @@
 #stage.layout-4 .hero-art{transform:translateY(-50%);right:-8%}
 @media(max-width:720px){#story,#stage.layout-4 #story,#stage.layout-3 #story,#stage.layout-5 #story,#stage.purple #story{min-height:66svh;padding:8px 0 18px;justify-content:flex-end}#story h2{font-size:clamp(38px,10vw,72px);max-width:95%}.hero-art{width:85%;max-height:44svh;top:5%;right:-10%;transform:none;opacity:.68;animation:mobile-art .6s both}#stage.layout-4 .hero-art{transform:none}#story .stat{font-size:clamp(78px,22vw,155px)}.metric-grid{gap:8px 14px;margin:10px 0}.metric-cell{min-width:55px}.metric-cell strong{font-size:30px}.hero-caption{font-size:14px!important}#story .eyebrow{margin:0 0 8px} .slide-details{margin-top:7px}#story .cutoff{margin:8px 0}.slide-details[open]{background:var(--paper,inherit);padding:6px} @keyframes mobile-art{from{opacity:0;transform:translateX(15px)}to{opacity:.68;transform:none}}}
 @media(prefers-reduced-motion:reduce){.hero-art{animation:none!important}}
+
+/* Keep the bold Wrapped typography primary; artwork is an accent. */
+#story{padding-right:29%}
+.hero-art,#stage.layout-4 .hero-art{width:clamp(130px,28vw,370px);right:3%;top:47%;max-height:55%;opacity:1}
+.portrait-art{border-radius:50%;object-fit:cover;aspect-ratio:1;border:6px solid #c6ff36}
+#story h2{font-size:clamp(46px,8vw,125px)}
+#story .stat{font-size:clamp(100px,19vw,290px)}
+@media(max-width:720px){#story,#stage.layout-4 #story,#stage.layout-3 #story,#stage.layout-5 #story,#stage.purple #story{padding:10px 0 18px;justify-content:flex-end;min-height:65svh}.hero-art,#stage.layout-4 .hero-art{width:clamp(115px,39vw,220px);max-height:28svh;right:4%;top:1%;opacity:1;transform:none;animation:reveal .5s both}#story h2{font-size:clamp(38px,10vw,72px)}#story .stat{font-size:clamp(78px,22vw,155px)}}
