@@ -25,3 +25,32 @@
 @media(max-width:1150px){.xmas-tree{opacity:.3;width:100px;height:150px;bottom:5px}.xmas-tree-left{left:-30px}.xmas-tree-right{right:-30px}}
 @media(max-width:550px){.xmas-bulb:nth-child(2n){display:none}.christmas-day .xmas-banner{margin-bottom:16px}.christmas-day .prediction-panel,.christmas-day .player-stats,.christmas-day .mvp-poll,.christmas-day .league-board{padding:12px}}
 @media(prefers-reduced-motion:reduce){.xmas-bulb,.xmas-ornament,.xmas-flake{animation:none}.xmas-flake{display:none}}
+
+/* Seasonal previews; isolated from the approved Christmas Day design. */
+.event-eve{--paper:#111f31;--ink:#fff4d8;--muted:#d3c3a8;--rule:#71634d;--line:#71634d}
+.event-nye{--paper:#151515;--ink:#fff5d7;--muted:#c7b58a;--rule:#65532f;--line:#65532f}
+.event-newyear{--paper:#f4f1e9;--ink:#20262e;--muted:#626a73;--rule:#c9b47c;--line:#c9b47c}
+.event-birthday{--paper:#101b20;--ink:#e9fff3;--muted:#a4c8b5;--rule:#426b59;--line:#426b59}
+.event-eve body{background:radial-gradient(ellipse at 50% 0,#26384d,#101c2b 75%);color:var(--ink)}
+.event-nye body{background:radial-gradient(ellipse at 50% 0,#30271a,#111 70%);color:var(--ink)}
+.event-newyear body{background:radial-gradient(ellipse at 50% 0,#fffdf4,#e6e9ee 80%);color:var(--ink)}
+.event-birthday body{background:radial-gradient(ellipse at 50% 0,#244536,#101a20 75%);color:var(--ink)}
+[class*="event-"] .shell,[class*="event-"] .wrap{position:relative;z-index:1}
+.event-banner{display:flex;flex-direction:column;gap:8px;text-align:center;margin:4px auto 24px;padding:16px 24px;max-width:100%;width:fit-content;border:1px solid #c8a85c;border-radius:8px;background:#232a32;color:#ffe5ab;box-shadow:0 4px 24px #0003;letter-spacing:2px;font-size:clamp(12px,2.5vw,20px)}
+.event-banner span{font-size:12px;letter-spacing:1px;font-weight:700}
+.event-clock{font-variant-numeric:tabular-nums;font-size:clamp(16px,3vw,24px)!important}
+.event-birthday .event-banner{background:#18382b;color:#a5ffca;border-color:#70d69a}
+.event-newyear .event-banner{background:#fffdf6;color:#765b23}
+.event-eve .status,.event-nye .status,.event-birthday .status{filter:drop-shadow(0 0 18px #d6b76d55)}
+.event-eve .prediction-panel,.event-nye .prediction-panel,.event-birthday .prediction-panel,.event-eve .player-stats,.event-nye .player-stats,.event-birthday .player-stats{background:#f7f5ef;color:#191919;border:1px solid #bfa56b}
+.event-decor{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.event-particle{position:absolute;top:-30px;left:var(--x);color:var(--c);font-style:normal;opacity:.65;animation:event-fall var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes event-fall{to{transform:translate(32px,110vh) rotate(360deg)}}
+.event-balloon{position:absolute;width:clamp(25px,4vw,60px);height:clamp(34px,5vw,78px);border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 30% 25%,#fff9,var(--c) 35%);animation:event-float 4s ease-in-out infinite alternate;opacity:.7}
+.event-balloon:after{content:'';position:absolute;top:100%;left:50%;height:70px;border-left:1px solid #b5c7bd}
+@keyframes event-float{to{transform:translateY(-16px) rotate(4deg)}}
+.event-firework{position:absolute;width:2px;height:2px;border-radius:50%;background:#f8d784;box-shadow:0 -48px #f8d784,34px -34px #f8d784,48px 0 #f8d784,34px 34px #f8d784,0 48px #f8d784,-34px 34px #f8d784,-48px 0 #f8d784,-34px -34px #f8d784;animation:event-burst 3.8s ease-out infinite}
+@keyframes event-burst{0%{transform:scale(.1);opacity:0}20%{opacity:.9}75%,100%{transform:scale(2);opacity:0}}
+.event-eve .event-decor:before{content:'';position:fixed;inset:0 0 auto;height:18px;background:radial-gradient(circle,#ffdd8b 0 3px,transparent 7px) 0 0/28px 18px repeat-x;filter:drop-shadow(0 0 6px #ffd277)}
+@media(max-width:650px){.event-balloon{opacity:.25}.event-firework{opacity:.25}.event-banner{padding:12px 16px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){.event-particle,.event-firework{display:none}.event-balloon{animation:none}}
