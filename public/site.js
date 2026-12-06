@@ -96,8 +96,8 @@ async function makeDailyStatusCard(s){
  const cut=[780,620,870,700][variant];poly([[cut,0],[1080,0],[1080,1350],[cut-410,1350]],right);poly([[cut-42,0],[cut,0],[cut-410,1350],[cut-452,1350]],'#ffffff12');
  // Thin court markings, not simulated photography.
  g.save();g.globalAlpha=.12;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(540,650,390,0,Math.PI*2);g.stroke();g.beginPath();g.arc(540,650,160,0,Math.PI*2);g.stroke();line(0,650,1080,650,'#fff',3);g.restore();
- text(game?'GAMEDAY':off?'OFF DAY':'WEMBY WATCH',540,188,170,950,'#fff','italic 900','Arial');
- g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(208,218,664,62);text('IS WEMBY PLAYING TONIGHT?',540,258,36,620);
+ if(!off)text(game?'GAMEDAY':'WEMBY WATCH',540,188,170,950,'#fff','italic 900','Arial');
+ g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(208,off?110:218,664,62);text('IS WEMBY PLAYING TONIGHT?',540,off?150:258,36,620);
  // Use the site's existing original Wemby illustration. Keep it contained so the status remains dominant.
  try{if(!shareArt.complete||!shareArt.naturalWidth)await shareArt.decode();g.save();g.beginPath();g.arc(540,505,184,0,Math.PI*2);g.clip();g.drawImage(shareArt,356,321,368,368);g.restore();g.strokeStyle='#ffffffaa';g.lineWidth=4;g.beginPath();g.arc(540,505,184,0,Math.PI*2);g.stroke();}catch{}
  if(game){text('SAS',170,480,86,220);text('SPURS',170,532,30,235);text(team[1]||opponent,910,480,86,220);text(team[0],910,532,30,240);}
