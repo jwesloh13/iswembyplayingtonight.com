@@ -16,3 +16,17 @@ function build(){
 function sync(){const active=christmas(new Date());root.classList.toggle('christmas-day',active);if(active&&!decorations)decorations=build();if(!active&&decorations){decorations.layer.remove();decorations.banner.remove();decorations=null;}const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=active?'#103b2b':'#f7f5ef';}
 sync();setInterval(sync,1000);document.addEventListener('visibilitychange',sync);
 })();
+(()=>{'use strict';
+const root=document.documentElement,fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',month:'2-digit',day:'2-digit',year:'numeric'});
+const themes={'2026-12-24':'eve','2026-12-31':'nye','2027-01-01':'newyear','2027-01-04':'birthday'};
+const labels={eve:'CHRISTMAS EVE',nye:'COUNTDOWN TO 2027',newyear:'HAPPY NEW YEAR, WEMBY FANS!',birthday:'HAPPY 23RD BIRTHDAY, WEMBY!'};
+let current='',layer,banner,clock;
+function dateTheme(now){const p=Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));return themes[p.year+'-'+p.month+'-'+p.day]||'';}
+function build(t){layer=document.createElement('div');layer.className='event-decor';layer.setAttribute('aria-hidden','true');banner=document.createElement('div');banner.className='event-banner';const label=document.createElement('strong');label.textContent=labels[t];banner.append(label);if(t==='eve'||t==='nye'){clock=document.createElement('span');clock.className='event-clock';banner.append(clock);}if(t==='birthday'){const sub=document.createElement('span');sub.textContent='23 YEARS • THE ALIEN ERA';banner.append(sub);}if(t==='newyear'){const sub=document.createElement('span');sub.textContent='2027 • A NEW YEAR IN THE ALIEN ERA';banner.append(sub);}document.querySelector('main')?.prepend(banner);
+for(let i=0;i<36;i++){const el=document.createElement('i');el.className='event-particle';el.style.setProperty('--x',(i*29.37%100)+'%');el.style.setProperty('--delay',(-i*.61)+'s');el.style.setProperty('--duration',(8+i%9)+'s');el.style.setProperty('--c',['#dfbd72','#f7ebc8','#b2bccb','#6ee7a1','#b7a4ff'][i%5]);el.textContent=t==='eve'?'❄':t==='birthday'&&i%5===0?'✦':t==='nye'?'✧':'▪';layer.append(el);}
+if(t==='birthday'){for(let i=0;i<8;i++){const el=document.createElement('i');el.className='event-balloon';el.style.left=(i<4?2+i*4:82+(i-4)*4)+'%';el.style.bottom=(12+i%4*12)+'%';el.style.setProperty('--c',['#62e8a1','#bba7ff','#e6ebef','#a6ce64'][i%4]);layer.append(el);}}
+if(t==='nye'){for(let i=0;i<5;i++){const el=document.createElement('i');el.className='event-firework';el.style.left=(10+i*20)+'%';el.style.top=(12+i%3*18)+'%';el.style.animationDelay=(-i*.7)+'s';layer.append(el);}}
+document.body.append(layer);}
+function sync(){const now=new Date(),t=dateTheme(now);if(t!==current){if(current)root.classList.remove('event-'+current);layer?.remove();banner?.remove();clock=null;current=t;if(t){root.classList.add('event-'+t);build(t);}}if(clock){const target=current==='eve'?new Date('2026-12-25T06:00:00Z'):new Date('2027-01-01T06:00:00Z');const n=Math.max(0,Math.floor((target-now)/1000));clock.textContent=(current==='eve'?'CHRISTMAS IN ':'MIDNIGHT IN ')+Math.floor(n/3600).toString().padStart(2,'0')+' : '+Math.floor(n/60%60).toString().padStart(2,'0')+' : '+(n%60).toString().padStart(2,'0');}}
+sync();setInterval(sync,1000);
+})();
