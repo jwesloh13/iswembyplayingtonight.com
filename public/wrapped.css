@@ -76,3 +76,20 @@
 #stage.campaign.slide-22 .poster-art{max-height:25svh}
 }
 @media(prefers-reduced-motion:reduce){#stage.campaign .poster-art{animation:none}}
+
+/* Preserve the entire illustration at its original aspect ratio. */
+#stage.campaign.illustrated #story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:repeat(7,auto);align-content:center;align-items:center;column-gap:clamp(16px,3vw,48px);padding:clamp(16px,3vw,48px);overflow:visible}
+#stage.campaign.illustrated #story > :not(.poster-art){grid-column:1;min-width:0;max-width:100%}
+#stage.campaign.illustrated .poster-art{position:relative;grid-column:2;grid-row:1 / span 12;align-self:center;justify-self:center;right:auto;top:auto;width:100%;height:auto;max-height:68svh;max-width:100%;aspect-ratio:auto;object-fit:contain;object-position:center;z-index:0;margin:0;animation:poster-fit-enter .5s ease-out both}
+#stage.campaign.illustrated .stat,#stage.campaign.slide-3 .stat,#stage.campaign.slide-6 .stat{font-size:clamp(76px,12vw,210px);white-space:nowrap}
+#stage.campaign.illustrated h2,#stage.campaign.slide-0 h2{font-size:clamp(44px,6.2vw,104px);overflow-wrap:normal}
+#stage.campaign.illustrated .metric-cell strong{font-size:clamp(30px,4.4vw,68px)}
+@keyframes poster-fit-enter{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+@media(max-width:720px){
+#stage.campaign.illustrated #story{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:12px 8px;gap:0;min-height:65svh}
+#stage.campaign.illustrated .poster-art,#stage.campaign.slide-22 .poster-art{position:relative;order:-2;width:auto;height:auto;max-width:100%;max-height:min(42svh,420px);aspect-ratio:auto;align-self:center;object-fit:contain;flex:none;margin:0 0 10px}
+#stage.campaign.illustrated .stat,#stage.campaign.slide-3 .stat,#stage.campaign.slide-6 .stat{font-size:clamp(76px,21vw,150px)}
+#stage.campaign.illustrated h2,#stage.campaign.slide-0 h2{font-size:clamp(36px,9.5vw,72px)}
+#stage.campaign.illustrated .metric-cell strong{font-size:clamp(30px,8vw,55px)}
+}
+@media(prefers-reduced-motion:reduce){#stage.campaign.illustrated .poster-art{animation:none}}
