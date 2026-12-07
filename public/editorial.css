@@ -1,0 +1,36 @@
+/* Editorial homepage — original print-inspired graphics, scoped to the public front page. */
+.editorial-home{--paper:#eee9db;--ink:#222322;--muted:#625e54;--rule:#b7b1a3;--edition-accent:#98b7ce;background-color:var(--paper);background-image:url('/editorial-grain.svg');background-repeat:repeat}
+.editorial-home[data-answer="yes"]{--edition-accent:#c7e83b}.editorial-home[data-answer="maybe"]{--edition-accent:#e2b96b}
+.editorial-home .public-shell{max-width:1040px;padding:26px 34px}
+.editorial-home header{border-block:3px double #222322;padding:12px 0;align-items:center}
+.editorial-home .brand{font-weight:900;text-transform:uppercase;font-size:clamp(11px,2.3vw,17px);letter-spacing:-.03em}
+.editorial-home .edition{font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.editorial-home main{padding:20px 0 38px;justify-content:flex-start}
+.editorial-home .editorial-hero{position:relative;isolation:isolate;width:100%;border:1px solid #282927;padding:22px clamp(14px,4vw,46px) 26px;background:#ede7d8 url('/editorial-grain.svg');box-shadow:5px 5px 0 #292a28;overflow:hidden}
+.editorial-home .editorial-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,#2221 0 1px,transparent 1px 8px);clip-path:polygon(0 0,17% 0,0 30%,0 100%,100% 100%,100% 84%,80% 100%,0 100%);pointer-events:none}
+.editorial-home .date{font-size:11px;font-weight:800;letter-spacing:1.5px;margin:0 0 6px}
+.editorial-home .hero-question{font:900 clamp(20px,4.7vw,44px)/1.05 Impact,'Arial Narrow',Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em;margin:15px 0}
+.editorial-home .hero-poster{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:center;gap:12px;background:#1c1e20 url('/editorial-grain.svg');color:#f4efdf;min-height:270px;position:relative;overflow:hidden;border:5px solid #1c1e20;isolation:isolate}
+.editorial-home .hero-poster:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(120deg,transparent 0 30px,#ffffff0e 31px 32px);pointer-events:none}
+.editorial-home .hero-portrait{width:100%;height:100%;min-height:240px;object-fit:cover;object-position:50% 40%;filter:grayscale(.85) contrast(1.1);display:block;clip-path:polygon(0 0,100% 0,91% 24%,98% 49%,91% 77%,100% 100%,0 100%)}
+.editorial-home .hero-result{padding:22px 12px 20px 0;min-width:0;position:relative}
+.editorial-home .hero-result:after{content:"";display:block;height:10px;background:var(--edition-accent);transform:rotate(-3deg);clip-path:polygon(0 30%,98% 0,100% 80%,2% 100%);margin:12px 8% 0}
+.editorial-home .status{color:#f1ecde;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:900;font-style:italic;font-size:clamp(78px,17vw,230px);letter-spacing:-.055em;margin:12px 0;line-height:.92;overflow-wrap:normal}
+.editorial-home .status.long{font-size:clamp(40px,8vw,110px)}
+.editorial-home .answer{margin:0;width:100%}.editorial-home .joke{font:italic 500 clamp(14px,2vw,19px)/1.5 Georgia,serif;margin:15px auto 0}
+.editorial-home .hero-controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.editorial-home .hero-controls .push-toggle,.editorial-home .hero-controls .share{margin:0;border:1px solid #222;background:#222;color:#f4efdf;font-weight:800;padding:12px 16px;font-size:11px;letter-spacing:.65px;text-transform:uppercase;min-height:44px}
+.editorial-home .hero-controls .push-toggle[hidden]{display:none}
+.editorial-home .player-stats{max-width:100%;width:100%;margin:20px 0 0;padding:14px 8px 0;border-top:3px double #292a28}
+.editorial-home .stat-value{font:900 clamp(22px,4vw,34px)/1 Impact,'Arial Narrow',Arial,sans-serif}
+.editorial-home .wrapped-promo,.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board,.editorial-home .games-entry{width:100%;max-width:none;margin:18px auto 0;border-radius:0}
+.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{border:1px solid #292a28;padding:20px;box-shadow:3px 3px 0 #292a28}
+.editorial-home .prediction-panel{border-top:6px solid var(--edition-accent)}
+.editorial-home .mvp-poll,.editorial-home .league-board{background:#f1ebde url('/editorial-grain.svg')}
+.editorial-home .mvp-poll h2,.editorial-home .league-board h2,.editorial-home .prediction-panel h2{font:900 clamp(23px,4vw,34px)/1.1 Impact,'Arial Narrow',Arial,sans-serif;text-transform:uppercase}
+.editorial-home .games-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;background:#222;color:#f1ebde;border:0;border-left:7px solid var(--edition-accent);font:900 clamp(18px,4vw,28px)/1 Impact,'Arial Narrow',Arial,sans-serif;letter-spacing:.5px}
+.editorial-home .games-entry small{font:700 11px Arial,sans-serif;letter-spacing:.7px}
+.editorial-home .ad-label{display:none}
+.editorial-home .ad-slot img{max-height:75px}
+.editorial-home footer{border-top:3px double #222}
+@media(max-width:550px){.editorial-home .public-shell{padding:16px 14px}.editorial-home .editorial-hero{padding:15px 10px 20px}.editorial-home .hero-poster{min-height:190px;gap:4px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.editorial-home .hero-portrait{min-height:190px}.editorial-home .hero-result{padding:14px 5px 14px 0}.editorial-home .status{font-size:clamp(58px,19vw,115px)}.editorial-home .status.long{font-size:clamp(29px,8vw,55px)}.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{padding:14px}.editorial-home .hero-question{font-size:clamp(17px,5.1vw,26px)}}
