@@ -34,3 +34,6 @@
 .editorial-home .ad-slot img{max-height:75px}
 .editorial-home footer{border-top:3px double #222}
 @media(max-width:550px){.editorial-home .public-shell{padding:16px 14px}.editorial-home .editorial-hero{padding:15px 10px 20px}.editorial-home .hero-poster{min-height:190px;gap:4px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.editorial-home .hero-portrait{min-height:190px}.editorial-home .hero-result{padding:14px 5px 14px 0}.editorial-home .status{font-size:clamp(58px,19vw,115px)}.editorial-home .status.long{font-size:clamp(29px,8vw,55px)}.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{padding:14px}.editorial-home .hero-question{font-size:clamp(17px,5.1vw,26px)}}
+/* Status typography: a clean, upright headline for NO. */
+.editorial-home[data-answer="no"] .status{font-family:Arial,Helvetica,sans-serif;font-style:normal;font-weight:900;letter-spacing:-.075em;font-size:clamp(86px,18vw,230px);line-height:.92;text-shadow:none;transform:none;padding-right:.075em}
+@media(max-width:550px){.editorial-home[data-answer="no"] .status{font-size:clamp(54px,19vw,105px);letter-spacing:-.07em}}
