@@ -11,7 +11,7 @@ function fitLetterSnow(){
     const w=300,h=260,base=222,left=20;
     const mask=document.createElement('canvas');mask.width=w;mask.height=h;
     const m=mask.getContext('2d',{willReadFrequently:true});if(!m)continue;
-    m.font=font.fontWeight+' '+scale+'px '+font.fontFamily;m.textBaseline='alphabetic';m.fillText(el.firstChild.nodeValue,left,base);
+    m.font=font.fontStyle+' '+font.fontWeight+' '+scale+'px '+font.fontFamily;m.textBaseline='alphabetic';m.fillText(el.firstChild.nodeValue,left,base);
     const pixels=m.getImageData(0,0,w,h).data;const tops=[];let min=h;
     for(let x=0;x<w;x++){let y=0;while(y<h&&pixels[(y*w+x)*4+3]<140)y++;tops[x]=y;if(y<min)min=y;}
     cap.width=w;cap.height=h;const g=cap.getContext('2d');if(!g)continue;
@@ -25,12 +25,14 @@ function fitLetterSnow(){
       const a=ridge[0],b=ridge[ridge.length-1];g.beginPath();g.moveTo(a[0]-2,a[1]+5);
       for(let i=0;i<ridge.length;i++){const [x,y]=ridge[i];const taper=Math.min(1,(i+1)/5,(ridge.length-i)/5);const puff=9+5*Math.sin(i*.14)**2;g.lineTo(x,y-puff*taper);}
       g.lineTo(b[0]+2,b[1]+5);
-      for(let i=ridge.length-1;i>=0;i--){const [x,y]=ridge[i];g.lineTo(x,y+5+3*Math.sin(i*.19)**2);}
+      for(let i=ridge.length-1;i>=0;i--){const [x,y]=ridge[i];g.lineTo(x,y+9+3*Math.sin(i*.19)**2);}
       g.closePath();g.fillStyle='#fffdf9';g.fill();g.strokeStyle='#c6d5dc';g.lineWidth=1.6;g.lineJoin='round';g.stroke();
     }
   }
 }
-window.addEventListener('resize',fitLetterSnow);
+window.addEventListener('resize',()=>requestAnimationFrame(fitLetterSnow));
+if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(fitLetterSnow));
+if(typeof ResizeObserver!=='undefined'){const hero=document.querySelector('.hero-result');if(hero)new ResizeObserver(()=>requestAnimationFrame(fitLetterSnow)).observe(hero);}
 // Generate a portable social card locally, without sending visitor data to a server.
 const shareArt=new Image();shareArt.src='/preview.png';
 let shareSnapshot=null,shareFile=null,shareObjectUrl=null,shareGeneration=0;
