@@ -37,3 +37,21 @@
 /* Status typography: a clean, upright headline for NO. */
 .editorial-home[data-answer="no"] .status{font-family:Arial,Helvetica,sans-serif;font-style:normal;font-weight:900;letter-spacing:-.075em;font-size:clamp(86px,18vw,230px);line-height:.92;text-shadow:none;transform:none;padding-right:.075em}
 @media(max-width:550px){.editorial-home[data-answer="no"] .status{font-size:clamp(54px,19vw,105px);letter-spacing:-.07em}}
+
+/* Full-width, unsqueezed status lockup; portrait above headline on phones. */
+.editorial-home .hero-poster{grid-template-columns:minmax(0, .72fr) minmax(0,1.28fr);gap:0;align-items:stretch;min-height:0}
+.editorial-home .hero-portrait{min-height:0;height:100%;max-height:360px;object-fit:contain;clip-path:none;background:#27292b}
+.editorial-home .hero-result{display:flex;flex-direction:column;align-items:center;justify-content:center;container-type:inline-size;padding:42px 20px 28px;min-width:0}
+.editorial-home .hero-result .status,.editorial-home[data-answer="no"] .hero-result .status{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-style:normal;font-size:clamp(36px,35cqi,190px);letter-spacing:0;line-height:1.08;white-space:nowrap;display:block;width:100%;padding:0;margin:0;text-align:center;color:#f1ecde;transform:none}
+.editorial-home .hero-result .status.long{font-size:clamp(24px,21cqi,110px)}
+.editorial-home .hero-result .status .snow-letter{letter-spacing:0;vertical-align:baseline}
+.editorial-home .hero-result .status .snow-cap{display:block;max-width:none;max-height:none}
+.editorial-home .hero-result:after{flex:none;width:66%;height:6px;margin:12px auto 0;transform:none;clip-path:none}
+.editorial-home .hero-question{font-family:Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:0}
+@media(max-width:700px){
+.editorial-home .hero-poster{grid-template-columns:minmax(0,1fr);gap:0}
+.editorial-home .hero-portrait{width:100%;height:clamp(120px,42vw,230px);object-fit:contain;object-position:center}
+.editorial-home .hero-result{padding:32px 16px 22px}
+.editorial-home .hero-result .status,.editorial-home[data-answer="no"] .hero-result .status{font-size:clamp(42px,32cqi,145px)}
+.editorial-home .hero-result .status.long{font-size:clamp(24px,20cqi,90px)}
+}
