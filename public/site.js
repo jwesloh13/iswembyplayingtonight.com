@@ -21,6 +21,16 @@ function fitLetterSnow(){
     const runs=[];let run=[];
     for(let x=0;x<w;x++){if(tops[x]<=min+28){run.push([x,tops[x]]);}else if(run.length){if(run.length>=8)runs.push(run);run=[];}}
     if(run.length>=8)runs.push(run);
+    // Anchor the hat brim to the measured left shoulder of the Y, rather than its line box.
+    const hat=el.querySelector('.santa-hat');
+    if(hat&&runs.length){
+      const ridge=runs[0],start=ridge[0][0],end=ridge[ridge.length-1][0];
+      const shoulderY=ridge[Math.floor(ridge.length/2)][1];
+      const hatW=Math.max(size*.43,(end-start)*ratio*1.65),hatH=hatW*86/120;
+      const anchorX=((start+end)/2-left)*ratio,anchorY=baseline+(shoulderY-base)*ratio;
+      // The SVG brim center is approximately (49,68); rotate around that contact point.
+      Object.assign(hat.style,{width:hatW+'px',height:hatH+'px',left:(anchorX-hatW*49/120)+'px',top:(anchorY-hatH*68/86)+'px',transformOrigin:'40.833% 79.07%',transform:'rotate(12deg)',backgroundSize:'100% 100%',zIndex:'3'});
+    }
     for(const ridge of runs){
       const a=ridge[0],b=ridge[ridge.length-1];g.beginPath();g.moveTo(a[0]-2,a[1]+5);
       for(let i=0;i<ridge.length;i++){const [x,y]=ridge[i];const taper=Math.min(1,(i+1)/5,(ridge.length-i)/5);const puff=9+5*Math.sin(i*.14)**2;g.lineTo(x,y-puff*taper);}
