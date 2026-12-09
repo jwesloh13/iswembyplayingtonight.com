@@ -59,6 +59,10 @@
     {
       "source": "/api/fan",
       "destination": "/api/daily-games?mode=fan"
+    },
+    {
+      "source": "/api/account/callback",
+      "destination": "/api/daily-games?mode=account-callback"
     }
   ],
   "functions": {
