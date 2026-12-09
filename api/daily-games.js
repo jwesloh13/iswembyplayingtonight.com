@@ -6,7 +6,6 @@ async function standings(date){const rows=await R(['ZREVRANGE',prefix+'rank:'+da
 function result(c,record){return {trivia:record?.trivia?{...record.trivia,answers:c.questions.map(q=>({answer:q.answer,source:q.source}))}:null,guess:record?.guess?{...record.guess,actual:c.game.stats}:null};}
 const atomic="local raw=redis.call('HGET',KEYS[1],ARGV[1]); local r=raw and cjson.decode(raw) or {}; if not r[ARGV[2]] then r[ARGV[2]]=cjson.decode(ARGV[3]); redis.call('HSET',KEYS[1],ARGV[1],cjson.encode(r)); redis.call('HSET',KEYS[2],ARGV[4],ARGV[5]); local score=0; if r.trivia then score=score+r.trivia.score*100 end; if r.guess then score=score+r.guess.score end; redis.call('ZADD',KEYS[3],score,ARGV[4]); redis.call('EXPIRE',KEYS[3],8640000); end; return cjson.encode(r)";
 module.exports=async(req,res)=>{res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','private, no-store');const send=(n,d)=>{res.statusCode=n;res.end(JSON.stringify(d));};try{const url=new URL(req.url,'https://iswembyplayingtonight.com'),mode=url.searchParams.get('mode')||'challenge',today=G.day(new Date());
-if(['account-status','account-register','account-login','account-logout'].includes(mode))return await require('../lib/accounts')(req,res,send,mode);
 if(mode==='wrapped-analytics')return await require('../lib/wrapped-analytics')(req,res,send);
 if(mode==='wrapped')return await require('../lib/wrapped')(req,res,send);
 if(req.method==='GET'&&mode==='fan'){const f=require('../lib/fan').ensure(req,res);return send(200,{name:f.name});}
