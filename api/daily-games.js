@@ -9,6 +9,7 @@ module.exports=async(req,res)=>{res.setHeader('Content-Type','application/json; 
 if(mode==='wrapped-analytics')return await require('../lib/wrapped-analytics')(req,res,send);
 if(mode==='wrapped')return await require('../lib/wrapped')(req,res,send);
 if(req.method==='GET'&&mode==='fan'){const f=require('../lib/fan').ensure(req,res);return send(200,{name:f.name});}
+if(req.method==='GET'&&mode==='history-live'){res.setHeader('Cache-Control','public, max-age=0, s-maxage=20');return send(200,await G.historyLive());}
 if(req.method==='GET'&&mode==='stats'){res.setHeader('Cache-Control','public, max-age=60, s-maxage=300');return send(200,await G.dashboard());}
 if(req.method==='GET'&&mode==='bingo')return send(200,await require('../lib/bingo-league').play(req,res,await G.bingo()));
 if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed'});
