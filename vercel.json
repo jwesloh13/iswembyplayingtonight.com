@@ -68,5 +68,17 @@
     "api/push-scheduled.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/wembillion",
+      "destination": "/games",
+      "permanent": false
+    },
+    {
+      "source": "/wembillion.html",
+      "destination": "/games",
+      "permanent": false
+    }
+  ]
 }
