@@ -61,3 +61,35 @@
 .editorial-home .games-entry small{color:#cbb17a}
 .editorial-home .wrapped-promo{margin:12px auto 22px;box-shadow:none;border-radius:0}
 @media(max-width:550px){.editorial-home .public-shell{padding:14px 16px}.editorial-home .editorial-hero{padding:14px 0 18px}.editorial-home .hero-poster{min-height:200px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.editorial-home .hero-portrait{min-height:0;height:220px;max-width:100%;object-fit:cover}.editorial-home .hero-result{padding:8px 3px}.editorial-home .player-stats{margin-top:24px}.editorial-home .stat-value{font-size:25px}.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{padding:22px 0 16px;margin-top:14px}.editorial-home .games-entry{padding:18px 0}.editorial-home .hero-result:after{margin-top:12px}}
+
+/* Liquid-glass editorial direction — preserve the open, borderless composition. */
+.editorial-home{--glass-edge:#ffffff24;--glass-sheen:#ffffff12;--glass-fill:#ffffff08}
+.editorial-home header{border:1px solid var(--glass-edge);border-top-color:#ffffff40;border-radius:28px;padding:15px 24px;background:linear-gradient(115deg,#ffffff12,#ffffff04 58%,#b69a6210);-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);box-shadow:inset 0 1px 0 #ffffff12,0 8px 28px #0002}
+.editorial-home .hero-poster{position:relative;isolation:isolate}
+.editorial-home .hero-poster:before{display:block;inset:8% 6%;background:radial-gradient(ellipse at 28% 52%,#bac1c51c,transparent 63%),radial-gradient(ellipse at 77% 56%,#c8ab7014,transparent 61%);opacity:1;pointer-events:none;z-index:-1;filter:blur(24px)}
+.editorial-home .hero-portrait{mask-image:radial-gradient(ellipse 74% 76% at 50% 45%,#000 36%,#000e 61%,transparent 100%)}
+.editorial-home .hero-result:after{height:2px;background:linear-gradient(90deg,transparent,var(--edition-accent),transparent);margin-inline:8%}
+.editorial-home .hero-controls{gap:10px}
+.editorial-home .hero-controls .share,.editorial-home .hero-controls .push-toggle,.editorial-home .league-tabs button,.editorial-home .prediction-submit,.editorial-home .league-share{border-radius:999px;min-height:46px;padding:12px 22px;border:1px solid #ffffff29;background:linear-gradient(155deg,#ffffff18,#ffffff07 65%);box-shadow:inset 0 1px 0 #ffffff25,0 5px 15px #0002;color:#f5f1e8;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);text-decoration:none}
+.editorial-home .hero-controls .share,.editorial-home .prediction-submit,.editorial-home .league-tabs button[aria-pressed=true]{background:linear-gradient(150deg,#e2cfa4d9,#a98b50bb);border-color:#f7e3b67a;color:#17191b;box-shadow:inset 0 1px 1px #fff6,0 5px 20px #0003}
+.editorial-home .hero-controls button:hover,.editorial-home .league-tabs button:hover,.editorial-home .prediction-submit:hover{filter:brightness(1.12)}
+.editorial-home .prediction-fields input,.editorial-home .league-name input{border-radius:14px;background:linear-gradient(155deg,#ffffff13,#ffffff05);border:1px solid #ffffff24;box-shadow:inset 0 1px 0 #ffffff16;color:#fff}
+.editorial-home .prediction-fields input:focus{border-color:#c8ab70;outline:1px solid #c8ab70;outline-offset:2px}
+.editorial-home .player-stats{border-top:0;position:relative}
+.editorial-home .player-stats:before,.editorial-home .prediction-panel:before,.editorial-home .mvp-poll:before,.editorial-home .league-board:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#d4c4a066 20%,#ffffff30 50%,#d4c4a066 80%,transparent);pointer-events:none}
+.editorial-home .stat-line>div{border-color:#ffffff17}
+.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{border:0;position:relative}
+.editorial-home .mvp-options{gap:10px}
+.editorial-home .mvp-options button{border-radius:18px;border:1px solid #ffffff19;background:linear-gradient(145deg,#ffffff0d,#ffffff04);box-shadow:inset 0 1px 0 #ffffff10;padding:15px 18px}
+.editorial-home .mvp-options button:before{background:linear-gradient(90deg,#b69a6233,#e0c48a45);border-radius:17px}
+.editorial-home .mvp-options button[aria-pressed=true]{border-color:#d9c18c99;box-shadow:inset 0 1px 0 #ffffff30}
+.editorial-home .games-entry{background:linear-gradient(135deg,#ffffff0e,#ffffff03);border:1px solid #ffffff22;border-radius:22px;padding:20px 24px;box-shadow:inset 0 1px 0 #ffffff16;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.editorial-home .wrapped-promo{border-radius:22px;border:1px solid #ffffff33;box-shadow:inset 0 1px 0 #ffffff22}
+.editorial-home .wrapped-promo .wp-cta{border-radius:999px}
+.editorial-home .league-board summary{color:#d7c297}
+.editorial-home dialog{border-radius:26px!important;border:1px solid #ffffff33!important;background:#242629ed!important;color:#f5f1e8!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.editorial-home dialog::backdrop{background:#08090bc2;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.editorial-home dialog>p{color:#d1cdc2!important}
+.editorial-home dialog [data-close]{color:#f5f1e8}
+@media(max-width:550px){.editorial-home header{padding:12px 14px;border-radius:20px}.editorial-home .hero-controls .share,.editorial-home .hero-controls .push-toggle{padding:11px 15px;min-height:44px}.editorial-home .games-entry{padding:17px 16px;border-radius:18px}.editorial-home .prediction-fields input{border-radius:10px}.editorial-home .mvp-options button{border-radius:14px}.editorial-home .wrapped-promo{border-radius:18px}}
+@media(prefers-reduced-transparency:reduce){.editorial-home header,.editorial-home .games-entry,.editorial-home .hero-controls button{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#25272a}}
