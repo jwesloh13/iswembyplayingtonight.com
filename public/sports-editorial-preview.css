@@ -28,3 +28,36 @@
 .editorial-home .public-shell:after{content:"WEMBANYAMA";right:12px;bottom:36px}
 @media(min-width:1200px){.editorial-home{background-image:repeating-linear-gradient(0deg,transparent 0 5px,#ffffff03 5px 6px),url('/editorial-grain.svg');}.editorial-home .public-shell:before{left:calc((100vw - 1100px)/4)}.editorial-home .public-shell:after{right:calc((100vw - 1100px)/4)}}
 @media(max-width:800px){.editorial-home:after{background-size:100% 100%,280px auto,280px auto;background-position:center,left -145px top 60px,right -155px bottom 0;opacity:.12}.editorial-home .public-shell:before,.editorial-home .public-shell:after{display:none}}
+
+/* Continuous sports editorial layout: remove outer card chrome. */
+.editorial-home .public-shell{max-width:1180px}
+.editorial-home .editorial-hero{background:transparent;border:0;box-shadow:none;padding:24px 0 30px;overflow:visible}
+.editorial-home .editorial-hero:before{display:none}
+.editorial-home .hero-question{margin:20px 0 8px}
+.editorial-home .hero-poster{border:0;background:transparent;min-height:340px;overflow:visible;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.editorial-home .hero-poster:before{display:none}
+.editorial-home .hero-portrait{border:0;min-height:300px;max-height:430px;object-fit:contain;mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 75%,transparent 100%);filter:grayscale(1) contrast(1.1)}
+.editorial-home .hero-result{padding:12px 8px}
+.editorial-home .hero-result:after{height:2px;margin:20px 16% 0}
+.editorial-home .joke{margin-top:10px}
+.editorial-home .player-stats{width:100%;padding:22px 0 0;border-top:1px solid #b69a6260;margin-top:32px}
+.editorial-home .stat-line{background:transparent;gap:0}
+.editorial-home .stat-line>div{background:transparent;border-right:1px solid #ffffff25;padding:10px 2px 14px}
+.editorial-home .stat-line>div:last-child{border-right:0}
+.editorial-home .stat-value{font-size:clamp(28px,4.5vw,48px)}
+.editorial-home .stat-heading{letter-spacing:1.5px}
+.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{background:transparent;color:#f0ede5;--ink:#f0ede5;--muted:#b7b5af;--rule:#77736a;border:0;border-top:1px solid #b69a6260;box-shadow:none;padding:30px 0 24px;margin:22px auto 0}
+.editorial-home .mvp-poll h2,.editorial-home .prediction-panel h2,.editorial-home .league-board h2{font-size:clamp(25px,4.5vw,40px);letter-spacing:-.025em}
+.editorial-home .mvp-kicker{color:#cbb17a}
+.editorial-home .mvp-options button{color:#f0ede5;background:transparent;border:0;border-bottom:1px solid #ffffff30;padding:15px 8px}
+.editorial-home .mvp-options button:before{background:#b69a623b}
+.editorial-home .mvp-options button[aria-pressed=true]{box-shadow:none;border-bottom-color:#d9c18c}
+.editorial-home .league-tabs button{color:#f0ede5;border-color:#77736a}
+.editorial-home .league-tabs button[aria-pressed=true]{background:#c8ab70;color:#17191b;border-color:#c8ab70}
+.editorial-home .league-board td,.editorial-home .league-board th{border-color:#ffffff24}
+.editorial-home .league-podium>div,.editorial-home .prediction-comparison>div{color:#17191b}
+.editorial-home .games-entry{background:transparent;border:0;border-block:1px solid #b69a6260;padding:20px 0;margin:25px 0 0;color:#f0ede5}
+.editorial-home .games-entry:hover{background:#ffffff09}
+.editorial-home .games-entry small{color:#cbb17a}
+.editorial-home .wrapped-promo{margin:12px auto 22px;box-shadow:none;border-radius:0}
+@media(max-width:550px){.editorial-home .public-shell{padding:14px 16px}.editorial-home .editorial-hero{padding:14px 0 18px}.editorial-home .hero-poster{min-height:200px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.editorial-home .hero-portrait{min-height:0;height:220px;max-width:100%;object-fit:cover}.editorial-home .hero-result{padding:8px 3px}.editorial-home .player-stats{margin-top:24px}.editorial-home .stat-value{font-size:25px}.editorial-home .prediction-panel,.editorial-home .mvp-poll,.editorial-home .league-board{padding:22px 0 16px;margin-top:14px}.editorial-home .games-entry{padding:18px 0}.editorial-home .hero-result:after{margin-top:12px}}
