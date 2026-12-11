@@ -113,6 +113,11 @@ async function makeDailyStatusCard(s){
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+date+'-'+status.toLowerCase().replace(/[^a-z]/g,'')+'.png',{type:'image/png'});
 }
 async function makeShareCard(s){
+ if((!s.cardStyle||s.cardStyle==='daily')&&s.status==='YES.'&&(s.previewDec11===true||(s.dayKey==='2026-12-11'&&day(new Date())==='2026-12-11'))){
+  try{const response=await fetch('/share-dec11.b64',{cache:'force-cache'});if(!response.ok)throw Error('Artwork unavailable');const encoded=(await response.text()).trim();const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const image=new Image(),url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));try{image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Artwork export failed');return new File([blob],'wemby-2026-12-11-yes.png',{type:'image/png'});}finally{URL.revokeObjectURL(url);}}catch(e){console.warn('Special share artwork unavailable; using standard card');}
+ }
+
+
  if(!s.cardStyle||s.cardStyle==='daily')return makeDailyStatusCard(s);
  if(s.status==='NO.'&&s.cardStyle==='sad')return makeSadCard(s);
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
@@ -213,3 +218,6 @@ async function load(vote){if(busy)return;busy=true;buttons.forEach(b=>b.disabled
 const yes=buttons.find(b=>b.dataset.mvpVote==='yes');
 function dodge(b){if(busy||voted||b===yes||b.disabled)return;const parent=b.parentNode;if(!parent||yes.parentNode!==parent)return;const placeholder=document.createComment('swap');parent.insertBefore(placeholder,yes);parent.insertBefore(yes,b);parent.insertBefore(b,placeholder);placeholder.remove();}
 buttons.forEach(b=>{if(b!==yes)b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge(b);});b.addEventListener('click',e=>{if(b!==yes&&e.detail!==0){dodge(b);return;}load(b.dataset.mvpVote);});});load();setInterval(()=>{if(!document.hidden)load();},60000);})();
+
+// Staging only: show tomorrow's artwork without changing live or staging game status.
+if(new URLSearchParams(location.search).get('previewShare')==='dec11'){const showDec11Preview=()=>{openShare({status:'YES.',tag:'GAME DAY',joke:'',date:'FRIDAY, DECEMBER 11',dayKey:'2026-12-11',previewDec11:true});control('#share-heading').textContent='December 11 — staging preview';};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showDec11Preview,{once:true});else showDec11Preview();}
