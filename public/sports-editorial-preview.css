@@ -104,3 +104,21 @@
 .editorial-home .games-entry{background:linear-gradient(135deg,#ffffff19,#14161830)}
 @media(max-width:800px){.editorial-home:after{background-position:center,left -35vw top 15vh,right -35vw bottom 5vh;background-size:100% 100%,110vw auto,110vw auto;opacity:.21}}
 @media(prefers-reduced-transparency:reduce){.editorial-home:after{opacity:.1}.editorial-home .mvp-options button,.editorial-home .prediction-fields input,.editorial-home .league-name input{backdrop-filter:none;-webkit-backdrop-filter:none;background:#25272a}}
+
+/* Status as a single floating metallic wordmark over the existing photographic background. */
+.editorial-home .hero-question{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:clamp(20px,3.4vw,36px);text-transform:none;letter-spacing:-.035em;margin:24px 0 0}
+.editorial-home .hero-poster{display:flex;align-items:center;justify-content:center;min-height:clamp(200px,29vw,345px);gap:0;background:none;overflow:visible}
+.editorial-home .hero-portrait{display:none}
+.editorial-home .hero-poster:before{inset:0 10%;background:radial-gradient(ellipse at center,#17191b75 0%,#17191b30 48%,transparent 74%);filter:blur(18px)}
+.editorial-home .hero-result{width:100%;padding:22px 0;overflow:visible;display:flex;justify-content:center;align-items:center}
+.editorial-home .hero-result:after{display:none}
+.editorial-home .status,.editorial-home[data-answer=no] .status{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:clamp(100px,22vw,270px);font-style:normal;letter-spacing:-.085em;line-height:1;margin:0;padding:0 .09em 0 0;color:#e9e6df;text-shadow:none;filter:drop-shadow(0 9px 24px #0007);transform:none;white-space:nowrap}
+.editorial-home .status.long{font-size:clamp(54px,13vw,158px)}
+.editorial-home[data-answer=yes] .status{color:#d9bf84}
+.editorial-home[data-answer=maybe] .status{color:#d8bc89}
+.editorial-home .status:not(:has(.snow-letter)){background:linear-gradient(180deg,#fffdf5 5%,#d0d1ce 42%,#969da4 54%,#e5e7e6 93%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #ffffff45}
+.editorial-home[data-answer=yes] .status:not(:has(.snow-letter)),.editorial-home[data-answer=maybe] .status:not(:has(.snow-letter)){background-image:linear-gradient(180deg,#fff2d1 5%,#dbc18d 45%,#a68a54 57%,#e4d1a7 95%)}
+.editorial-home[data-answer=yes] .status .snow-letter{color:#e1c78f}
+.editorial-home .joke{margin:0 auto 6px;font-size:clamp(14px,2vw,17px);color:#e4e1d8}
+@media(max-width:550px){.editorial-home .hero-question{font-size:clamp(19px,5.5vw,27px);margin-top:20px}.editorial-home .hero-poster{min-height:180px}.editorial-home .hero-result{padding:16px 0}.editorial-home .status,.editorial-home[data-answer=no] .status{font-size:clamp(90px,25vw,146px)}.editorial-home .status.long{font-size:clamp(43px,15vw,80px)}}
+@media(forced-colors:active){.editorial-home .status:not(:has(.snow-letter)){background:none;-webkit-text-fill-color:CanvasText;color:CanvasText;-webkit-text-stroke:0}}
