@@ -125,6 +125,10 @@ async function makeDailyStatusCard(s){
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');return new File([blob],'wemby-'+date+'-'+status.toLowerCase().replace(/[^a-z]/g,'')+'.png',{type:'image/png'});
 }
 async function makeShareCard(s){
+ if((!s.cardStyle||s.cardStyle==='daily')&&s.status==='YES.'&&s.dayKey==='2026-12-11'&&day(new Date())==='2026-12-11'){
+  try{const response=await fetch('/share-dec11.b64',{cache:'force-cache'});if(!response.ok)throw Error('Artwork unavailable');const encoded=(await response.text()).trim();const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const image=new Image(),url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));try{image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Artwork export failed');return new File([blob],'wemby-2026-12-11-yes.png',{type:'image/png'});}finally{URL.revokeObjectURL(url);}}catch(e){console.warn('Special share artwork unavailable; using standard card');}
+ }
+
  if(!s.cardStyle||s.cardStyle==='daily')return makeDailyStatusCard(s);
  if(s.status==='NO.'&&s.cardStyle==='sad')return makeSadCard(s);
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
